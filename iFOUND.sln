@@ -1,0 +1,38 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.0.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "iFOUND", "iFOUND\iFOUND.csproj", "{3F2A9C1E-7B4D-4E8A-9C21-5D6E7F8A9B01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "iFOUND.Data", "iFOUND.Data\iFOUND.Data.csproj", "{8C4B2D3E-1A5F-4B6C-8D7E-9F0A1B2C3D02}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Database", "Database", "{5E6F7A8B-9C0D-4E1F-A2B3-C4D5E6F7A803}"
+	ProjectSection(SolutionItems) = preProject
+		Database\01_Schema.sql = Database\01_Schema.sql
+		Database\02_SeedData.sql = Database\02_SeedData.sql
+		Database\03_Views_Procedures_Triggers.sql = Database\03_Views_Procedures_Triggers.sql
+		Database\Setup-Database.ps1 = Database\Setup-Database.ps1
+		README.md = README.md
+		Setup.ps1 = Setup.ps1
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3F2A9C1E-7B4D-4E8A-9C21-5D6E7F8A9B01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F2A9C1E-7B4D-4E8A-9C21-5D6E7F8A9B01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F2A9C1E-7B4D-4E8A-9C21-5D6E7F8A9B01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F2A9C1E-7B4D-4E8A-9C21-5D6E7F8A9B01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C4B2D3E-1A5F-4B6C-8D7E-9F0A1B2C3D02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C4B2D3E-1A5F-4B6C-8D7E-9F0A1B2C3D02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C4B2D3E-1A5F-4B6C-8D7E-9F0A1B2C3D02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C4B2D3E-1A5F-4B6C-8D7E-9F0A1B2C3D02}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

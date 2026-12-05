@@ -1,0 +1,451 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{3F2A9C1E-7B4D-4E8A-9C21-5D6E7F8A9B01}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>iFOUND</RootNamespace>
+    <AssemblyName>iFOUND</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>iFOUND.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AppClock.cs" />
+    <Compile Include="Controls\AccountRowCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\AccountRowCard.Designer.cs">
+      <DependentUpon>AccountRowCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ActionButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ActivityRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ActivityRow.Designer.cs">
+      <DependentUpon>ActivityRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\BarChart.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\BarChart.Designer.cs">
+      <DependentUpon>BarChart.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\Chip.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ClaimQueueRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ClaimQueueRow.Designer.cs">
+      <DependentUpon>ClaimQueueRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ClaimRowCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ClaimRowCard.Designer.cs">
+      <DependentUpon>ClaimRowCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ClaimStepRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ClaimStepRow.Designer.cs">
+      <DependentUpon>ClaimStepRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\CueTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\DateBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\DeskActivityCell.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\DeskActivityCell.Designer.cs">
+      <DependentUpon>DeskActivityCell.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\EmptyState.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\IconBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\InputBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ItemCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ItemCard.Designer.cs">
+      <DependentUpon>ItemCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ItemHistoryRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ItemHistoryRow.Designer.cs">
+      <DependentUpon>ItemHistoryRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ItemListRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ItemListRow.Designer.cs">
+      <DependentUpon>ItemListRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ListChip.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ListChip.Designer.cs">
+      <DependentUpon>ListChip.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\LockerTile.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\LockerTile.Designer.cs">
+      <DependentUpon>LockerTile.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\LogoMark.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\MarkupLabel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\NavRail.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\OldItemRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\OldItemRow.Designer.cs">
+      <DependentUpon>OldItemRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\PhotoBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\PickupRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\PickupRow.Designer.cs">
+      <DependentUpon>PickupRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\PickupRowCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\PickupRowCard.Designer.cs">
+      <DependentUpon>PickupRowCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RailItem.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ReceiveRowCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ReceiveRowCard.Designer.cs">
+      <DependentUpon>ReceiveRowCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ReportRowCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ReportRowCard.Designer.cs">
+      <DependentUpon>ReportRowCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SearchEmptyRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\SearchEmptyRow.Designer.cs">
+      <DependentUpon>SearchEmptyRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SearchResultRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\SearchResultRow.Designer.cs">
+      <DependentUpon>SearchResultRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\StatCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\StatCard.Designer.cs">
+      <DependentUpon>StatCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\StatusTag.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedCheckBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedGrid.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedGroupBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedLabel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedRadioButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\TodayActivityRow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\TodayActivityRow.Designer.cs">
+      <DependentUpon>TodayActivityRow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AccountSettingsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AccountSettingsForm.Designer.cs">
+      <DependentUpon>AccountSettingsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AccountsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AccountsForm.Designer.cs">
+      <DependentUpon>AccountsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ActivityLogForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ActivityLogForm.Designer.cs">
+      <DependentUpon>ActivityLogForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AdminHomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AdminHomeForm.Designer.cs">
+      <DependentUpon>AdminHomeForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AllItemsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AllItemsForm.Designer.cs">
+      <DependentUpon>AllItemsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ArchiveItemDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ArchiveItemDialog.Designer.cs">
+      <DependentUpon>ArchiveItemDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ClaimItemForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ClaimItemForm.Designer.cs">
+      <DependentUpon>ClaimItemForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\DatabaseErrorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\DatabaseErrorForm.Designer.cs">
+      <DependentUpon>DatabaseErrorForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\DeclineClaimDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\DeclineClaimDialog.Designer.cs">
+      <DependentUpon>DeclineClaimDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\DeskHomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\DeskHomeForm.Designer.cs">
+      <DependentUpon>DeskHomeForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\DialogForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\EditItemDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\EditItemDialog.Designer.cs">
+      <DependentUpon>EditItemDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FirstLoginForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FirstLoginForm.Designer.cs">
+      <DependentUpon>FirstLoginForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\GiveBackForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\GiveBackForm.Designer.cs">
+      <DependentUpon>GiveBackForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\GiveBackOverrideDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\GiveBackOverrideDialog.Designer.cs">
+      <DependentUpon>GiveBackOverrideDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\LogItemForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\LogItemForm.Designer.cs">
+      <DependentUpon>LogItemForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\MyReportsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MyReportsForm.Designer.cs">
+      <DependentUpon>MyReportsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\MyTicketsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MyTicketsForm.Designer.cs">
+      <DependentUpon>MyTicketsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\PageForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ReportItemForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ReportItemForm.Designer.cs">
+      <DependentUpon>ReportItemForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ReportsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ReportsForm.Designer.cs">
+      <DependentUpon>ReportsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ReviewClaimsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ReviewClaimsForm.Designer.cs">
+      <DependentUpon>ReviewClaimsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\SearchForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\SearchForm.Designer.cs">
+      <DependentUpon>SearchForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\SettingsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\SettingsForm.Designer.cs">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\SignInForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\SignInForm.Designer.cs">
+      <DependentUpon>SignInForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\StudentHomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\StudentHomeForm.Designer.cs">
+      <DependentUpon>StudentHomeForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Pages.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Screenshot.cs" />
+    <Compile Include="Session.cs" />
+    <Compile Include="UI\AppFonts.cs" />
+    <Compile Include="UI\BundledFonts.cs" />
+    <Compile Include="UI\ColorRole.cs" />
+    <Compile Include="UI\DialogHost.cs" />
+    <Compile Include="UI\FaIcon.cs" />
+    <Compile Include="UI\ItemTag.cs" />
+    <Compile Include="UI\NativeMethods.cs" />
+    <Compile Include="UI\PageNavigateEventArgs.cs" />
+    <Compile Include="UI\Painter.cs" />
+    <Compile Include="UI\Palette.cs" />
+    <Compile Include="UI\Theme.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\fa-regular-400.ttf" />
+    <EmbeddedResource Include="Fonts\fa-solid-900.ttf" />
+    <Content Include="Fonts\LICENSE-FontAwesome.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Fonts\NunitoSans-Bold.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Fonts\NunitoSans-Regular.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Fonts\NunitoSans-SemiBold.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Fonts\OFL-NunitoSans.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Fonts\OFL-Rubik.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Fonts\Rubik.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <Content Include="iFOUND.ico" />
+    <Content Include="LostAndFoundDB.mdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="LostAndFoundDB_log.ldf">
+      <DependentUpon>LostAndFoundDB.mdf</DependentUpon>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\iFOUND.Data\iFOUND.Data.csproj">
+      <Project>{8C4B2D3E-1A5F-4B6C-8D7E-9F0A1B2C3D02}</Project>
+      <Name>iFOUND.Data</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

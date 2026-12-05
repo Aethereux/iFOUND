@@ -1,0 +1,11 @@
+# Build output and Visual Studio cache - never copy/zip these
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Database backups made by Setup-Database.ps1
+Database/Backup_*/
+
+# NOTE: LostAndFound/LostAndFoundDB.mdf and _log.ldf ARE part of the project - keep them
