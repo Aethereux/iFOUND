@@ -1,5 +1,5 @@
 /* =========================================================
-   iFOUND - 02 Seed Data (v2)
+   iFOUND - 02 Seed Data
    Sample story as of Tuesday, December 2, 2026, 2:15 PM.
    The last batch moves every date so that moment becomes "now".
    ========================================================= */
@@ -768,9 +768,28 @@ LEFT JOIN Users U ON U.IDNumber = V.UserIDNumber
 ORDER BY V.LogDate;
 GO
 
+-- Items that came back to the office after an expired ticket count their archive days from the expiry,
+-- the same as usp_RunMaintenance does
+UPDATE I
+SET KeptSince = B.BackOn
+FROM Items I
+INNER JOIN (SELECT C.ItemID, MAX(T.ExpiresOn) AS BackOn
+            FROM Claims C
+            INNER JOIN ClaimTickets T ON T.ClaimID = C.ClaimID
+            WHERE T.TicketStatus = 'Expired'
+            GROUP BY C.ItemID) B ON B.ItemID = I.ItemID
+WHERE I.Status IN ('InOffice', 'UnderReview');
+GO
+
 -- Move every date by whole days so Dec 2, 2026 becomes the day this script runs.
 -- Whole days keep the clock times (1:30 PM stays 1:30 PM).
+-- Run before the last seeded action's time of day, everything moves back a little more
+-- so nothing is stamped later than now.
 DECLARE @v_Shift INT = DATEDIFF(DAY, '2026-12-02', CAST(GETDATE() AS DATE)) * 1440;
+DECLARE @v_LastLog DATETIME = (SELECT MAX(LogDate) FROM ActivityLog);
+
+IF DATEADD(MINUTE, @v_Shift, @v_LastLog) > GETDATE()
+    SET @v_Shift = DATEDIFF(MINUTE, @v_LastLog, GETDATE());
 
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -784,7 +803,8 @@ BEGIN TRY
     UPDATE Items
     SET DateFound    = DATEADD(MINUTE, @v_Shift, DateFound),
         DateLogged   = DATEADD(MINUTE, @v_Shift, DateLogged),
-        DateArchived = DATEADD(MINUTE, @v_Shift, DateArchived);
+        DateArchived = DATEADD(MINUTE, @v_Shift, DateArchived),
+        KeptSince    = DATEADD(MINUTE, @v_Shift, KeptSince);
 
     UPDATE ItemPhotos SET DateAdded = DATEADD(MINUTE, @v_Shift, DateAdded);
 

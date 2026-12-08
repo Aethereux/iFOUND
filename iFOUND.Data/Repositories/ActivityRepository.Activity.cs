@@ -43,7 +43,7 @@ namespace iFOUND.Data
             if (!string.IsNullOrEmpty(search))
             {
                 sql += " AND (A.Details LIKE @Search OR U.FullName LIKE @Search)";
-                parameters.Add(new SqlParameter("@Search", "%" + search + "%"));
+                parameters.Add(new SqlParameter("@Search", DbHelper.LikePattern(search)));
             }
             if (fromDate.HasValue)
             {

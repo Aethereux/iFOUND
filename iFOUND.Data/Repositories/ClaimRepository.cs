@@ -86,6 +86,20 @@ namespace iFOUND.Data
                 new SqlParameter("@Message", message));
         }
 
+        // The newest message the office wrote on a claim since a date, or "" when there is none.
+        // since = null for any date.
+        public static string GetOfficeNote(int claimID, int claimantID, DateTime? since)
+        {
+            object note = DbHelper.ExecuteScalar(
+                "SELECT TOP 1 Message FROM ClaimMessages " +
+                "WHERE ClaimID = @ClaimID AND FromUserID <> @ClaimantID AND (@Since IS NULL OR DateSent >= @Since) " +
+                "ORDER BY DateSent DESC, MessageID DESC",
+                new SqlParameter("@ClaimID", claimID),
+                new SqlParameter("@ClaimantID", claimantID),
+                new SqlParameter("@Since", since.HasValue ? (object)since.Value : DBNull.Value));
+            return note == null || note == DBNull.Value ? "" : note.ToString();
+        }
+
         public static DataTable GetMessages(int claimID)
         {
             return DbHelper.GetDataTable(

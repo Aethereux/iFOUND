@@ -48,6 +48,15 @@ namespace iFOUND.Data
                 SqlTransaction tran = conn.BeginTransaction();
                 try
                 {
+                    // A locker that was turned off can't take a new item, but the item may stay where it already is
+                    SqlCommand checkLocker = new SqlCommand(
+                        "SELECT COUNT(*) FROM Items WHERE ItemID = @ItemID AND ISNULL(LockerID, 0) <> @LockerID " +
+                        "AND NOT EXISTS (SELECT 1 FROM Lockers WHERE LockerID = @LockerID AND IsActive = 1)", conn, tran);
+                    checkLocker.Parameters.AddWithValue("@ItemID", itemID);
+                    checkLocker.Parameters.AddWithValue("@LockerID", lockerID.HasValue ? lockerID.Value : 0);
+                    if (lockerID.HasValue && Convert.ToInt32(checkLocker.ExecuteScalar()) > 0)
+                        throw new InvalidInputException("That locker is not available.");
+
                     SqlCommand update = new SqlCommand(
                         "UPDATE Items SET ItemName = @ItemName, CategoryID = @CategoryID, FoundLocationID = @FoundLocationID, " +
                         "LockerID = CASE WHEN Status IN ('InOffice','UnderReview','ReadyPickup') THEN @LockerID ELSE LockerID END, " +

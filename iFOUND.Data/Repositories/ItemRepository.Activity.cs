@@ -7,13 +7,17 @@ namespace iFOUND.Data
     // Numbers for the Reports page. fromDate is the start of the chosen period.
     public static partial class ItemRepository
     {
-        // Logged, Returned and AverageDays (from logging to give back; NULL when nothing was returned)
+        // Logged, Returned and AverageDays (from logging to give back; NULL when nothing was returned).
+        // LoggedAndReturned counts the items logged in the period that were given back, so the return rate
+        // compares the same items and can't go over 100%.
         public static DataRow GetReportSummary(DateTime fromDate)
         {
             return DbHelper.GetFirstRow(
                 "SELECT " +
                 "(SELECT COUNT(*) FROM Items WHERE DateLogged >= @FromDate) AS Logged, " +
                 "(SELECT COUNT(*) FROM Releases WHERE DateReleased >= @FromDate) AS Returned, " +
+                "(SELECT COUNT(*) FROM Items I WHERE I.DateLogged >= @FromDate " +
+                " AND EXISTS (SELECT 1 FROM Releases R WHERE R.ItemID = I.ItemID)) AS LoggedAndReturned, " +
                 "(SELECT AVG(DATEDIFF(HOUR, I.DateLogged, R.DateReleased) / 24.0) " +
                 " FROM Releases R INNER JOIN Items I ON R.ItemID = I.ItemID " +
                 " WHERE R.DateReleased >= @FromDate) AS AverageDays",

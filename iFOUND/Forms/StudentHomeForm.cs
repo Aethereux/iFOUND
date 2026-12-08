@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 using iFOUND.Controls;
 using iFOUND.Data;
@@ -15,6 +16,7 @@ namespace iFOUND
 
         private string ticketClaimNumber = "";
         private string matchReportNumber = "";
+        private string reportNoticeNumber = "";
         private string category = "";
         private bool loading = true;
 
@@ -37,14 +39,22 @@ namespace iFOUND
             RefreshPage();
         }
 
+        public override bool ReloadsByItself
+        {
+            get { return true; }
+        }
+
         public override void RefreshPage()
         {
             User user = Session.CurrentUser;
             lblContext.Text = AppClock.Today.ToString("dddd, MMM d") + " · " + user.FullName + ", " + user.CourseOrDept;
             lblTitle.Text = "Hi, " + user.FirstName;
 
+            // Reloading must not throw the student back to the top of the feed
+            Point scrolled = AutoScrollPosition;
             try
             {
+                LayoutWidth();
                 DisplayNotices();
                 DisplayItems();
             }
@@ -52,6 +62,54 @@ namespace iFOUND
             {
                 ShowError("The found items could not be loaded.\n\n" + ex.Message);
             }
+            AutoScrollPosition = new Point(-scrolled.X, -scrolled.Y);
+        }
+
+        // The design is 1222px wide at 1366 x 768. A bigger or maximized window gets wider
+        // notices and more card columns instead of an empty strip on the right.
+        private int ContentWidth()
+        {
+            return Math.Max(1222, ClientSize.Width - 48);
+        }
+
+        private int Columns()
+        {
+            return Math.Max(4, (pnlItems.Width + CardGap) / (290 + CardGap));
+        }
+
+        protected override void OnClientSizeChanged(EventArgs e)
+        {
+            base.OnClientSizeChanged(e);
+            if (loading || IsDesignMode || pnlBody.Width == ContentWidth())
+                return;
+            LayoutWidth();
+            LayoutCards();
+        }
+
+        private void LayoutWidth()
+        {
+            int width = ContentWidth();
+            foreach (Control notice in new Control[] { pnlTicket, pnlMatch, pnlReport, pnlBody, pnlItems })
+                notice.Width = width;
+
+            LayoutNotice(lblTicket, lnkTicket, icoTicketArrow, 12);
+            LayoutNotice(lblMatch, lnkMatch, icoMatchArrow, 17);
+            LayoutNotice(lblReport, lnkReport, icoReportArrow, 17);
+
+            int half = (width - 12) / 2;
+            pnlLostTile.Width = half;
+            pnlFoundTile.SetBounds(half + 12, pnlFoundTile.Top, width - half - 12, pnlFoundTile.Height);
+            icoLostArrow.Left = pnlLostTile.Width - 30;
+            icoFoundArrow.Left = pnlFoundTile.Width - 30;
+            emptyItems.Left = (width - emptyItems.Width) / 2;
+        }
+
+        // The link and arrow stay at the right end of the notice; the text takes the rest
+        private static void LayoutNotice(Control text, Control link, Control arrow, int gap)
+        {
+            arrow.Left = arrow.Parent.Width - 25;
+            link.Left = arrow.Left - 9 - link.Width;
+            text.Width = link.Left - gap - text.Left;
         }
 
         private void DisplayNotices()
@@ -79,6 +137,30 @@ namespace iFOUND
                     (StartsWithVowel(found) ? "an " : "a ") + found + " was turned in at the " + match["FoundAt"] + ".";
             }
 
+            // A report the student just sent shows here, so they see the office got it
+            DataRow report = ReportRepository.GetReportNotice(userID);
+            pnlReport.Visible = report != null;
+            if (report != null)
+            {
+                reportNoticeNumber = report["ReportNumber"].ToString();
+                string name = LowerFirst(FirstPart(report["ItemName"].ToString()));
+                int open = Convert.ToInt32(report["OpenCount"]);
+                if (report["Status"].ToString() == "NotTurnedIn")
+                {
+                    icoReport.Icon = FaIcon.BoxOpen;
+                    lblReport.Text = "**Please bring the " + name + " to the Lost & Found Office.** Your report " + reportNoticeNumber
+                        + " was sent. The office puts it in a locker when you hand it in.";
+                }
+                else
+                {
+                    icoReport.Icon = FaIcon.MagnifyingGlass;
+                    lblReport.Text = "**The office is looking for your " + name + "** (" + reportNoticeNumber
+                        + "). If something like it is turned in, you’ll see it here.";
+                }
+                lnkReport.Text = open > 1 ? "My reports (" + open.ToString() + ")" : "My reports";
+                LayoutNotice(lblReport, lnkReport, icoReportArrow, 17);
+            }
+
             // The notices that are hidden give their space to the rest of the page
             int y = pnlTicket.Top;
             if (pnlTicket.Visible)
@@ -86,6 +168,9 @@ namespace iFOUND
             pnlMatch.Top = y;
             if (pnlMatch.Visible)
                 y = pnlMatch.Bottom + 8;
+            pnlReport.Top = y;
+            if (pnlReport.Visible)
+                y = pnlReport.Bottom + 8;
             pnlBody.Top = y == pnlTicket.Top ? y : y + 6;
         }
 
@@ -108,18 +193,12 @@ namespace iFOUND
             }
             pnlItems.Controls.Clear();
 
-            double step = (pnlItems.Width + CardGap) / 4.0;
             for (int i = 0; i < items.Rows.Count; i++)
             {
                 DataRow row = items.Rows[i];
-                int column = i % 4;
-                int left = (int)Math.Ceiling(column * step);
-                int right = (int)Math.Ceiling(column * step + step - CardGap);
-
                 ItemCard card = new ItemCard();
                 card.ShowItem(row["ItemNumber"].ToString(), row["ItemName"].ToString(), row["CategoryName"].ToString(),
                     row["FoundAt"].ToString(), Convert.ToDateTime(row["DateFound"]), row["Status"].ToString());
-                card.SetBounds(left, (i / 4) * (CardHeight + CardGap), right - left, CardHeight);
                 card.ClaimClicked += card_ClaimClicked;
                 pnlItems.Controls.Add(card);
             }
@@ -137,13 +216,32 @@ namespace iFOUND
                     emptyItems.Message = "Items turned in to the Lost & Found Office will show up here.";
                 }
                 pnlItems.Controls.Add(emptyItems);
-                pnlItems.Height = emptyItems.Bottom;
             }
-            else
+            LayoutCards();
+        }
+
+        // Cards fill the row evenly: 4 columns at 1366 x 768, more on a wider window
+        private void LayoutCards()
+        {
+            int columns = Columns();
+            double step = (pnlItems.Width + CardGap) / (double)columns;
+            int count = 0;
+            foreach (Control control in pnlItems.Controls)
             {
-                int rows = (items.Rows.Count + 3) / 4;
-                pnlItems.Height = rows * (CardHeight + CardGap) - CardGap;
+                ItemCard card = control as ItemCard;
+                if (card == null)
+                    continue;
+                int column = count % columns;
+                int left = (int)Math.Ceiling(column * step);
+                int right = (int)Math.Ceiling(column * step + step - CardGap);
+                card.SetBounds(left, (count / columns) * (CardHeight + CardGap), right - left, CardHeight);
+                count++;
             }
+
+            if (count == 0)
+                pnlItems.Height = emptyItems.Bottom;
+            else
+                pnlItems.Height = ((count + columns - 1) / columns) * (CardHeight + CardGap) - CardGap;
             pnlBody.Height = pnlItems.Bottom;
         }
 
@@ -208,6 +306,11 @@ namespace iFOUND
         private void lnkMatch_Click(object sender, EventArgs e)
         {
             GoTo("MyReports", matchReportNumber);
+        }
+
+        private void lnkReport_Click(object sender, EventArgs e)
+        {
+            GoTo("MyReports", reportNoticeNumber);
         }
 
         private void pnlLostTile_Click(object sender, EventArgs e)

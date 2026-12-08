@@ -22,7 +22,7 @@ namespace iFOUND.Data
                 "WHERE I.ItemNumber LIKE @Pattern OR I.ItemName LIKE @Pattern " +
                 "   OR K.LockerCode LIKE @Pattern OR I.SerialNumber LIKE @Pattern " +
                 "ORDER BY I.ItemNumber DESC",
-                new SqlParameter("@Pattern", LikePattern(text)));
+                new SqlParameter("@Pattern", DbHelper.LikePattern(text)));
         }
 
         // Open claims first, then the closed ones
@@ -39,7 +39,7 @@ namespace iFOUND.Data
                 "   OR I.ItemNumber LIKE @Pattern OR I.ItemName LIKE @Pattern OR K.LockerCode LIKE @Pattern " +
                 "ORDER BY CASE WHEN CL.Status IN ('Approved', 'OnHold', 'Pending', 'MoreProof') THEN 0 ELSE 1 END, " +
                 "         CL.ClaimNumber",
-                new SqlParameter("@Pattern", LikePattern(text)));
+                new SqlParameter("@Pattern", DbHelper.LikePattern(text)));
         }
 
         // Active tickets first
@@ -56,7 +56,7 @@ namespace iFOUND.Data
                 "WHERE T.TicketNumber LIKE @Pattern OR U.FullName LIKE @Pattern OR U.IDNumber LIKE @Pattern " +
                 "   OR I.ItemNumber LIKE @Pattern OR I.ItemName LIKE @Pattern OR K.LockerCode LIKE @Pattern " +
                 "ORDER BY CASE T.TicketStatus WHEN 'Active' THEN 0 ELSE 1 END, T.TicketNumber DESC",
-                new SqlParameter("@Pattern", LikePattern(text)));
+                new SqlParameter("@Pattern", DbHelper.LikePattern(text)));
         }
 
         public static DataTable SearchPeople(string text)
@@ -66,14 +66,7 @@ namespace iFOUND.Data
                 "FROM Users " +
                 "WHERE FullName LIKE @Pattern OR IDNumber LIKE @Pattern " +
                 "ORDER BY IsActive DESC, FullName",
-                new SqlParameter("@Pattern", LikePattern(text)));
-        }
-
-        // % _ and [ typed by the user are searched as plain characters
-        private static string LikePattern(string text)
-        {
-            string escaped = text.Trim().Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
-            return "%" + escaped + "%";
+                new SqlParameter("@Pattern", DbHelper.LikePattern(text)));
         }
     }
 }

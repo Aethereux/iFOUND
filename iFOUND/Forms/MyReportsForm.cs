@@ -10,15 +10,35 @@ using iFOUND.UI;
 
 namespace iFOUND
 {
+    // Students see their own reports here ("My reports").
+    // Admins and faculty open the same screen as "Reports" and see every student's report.
     public partial class MyReportsForm : PageForm
     {
+        // GoTo("StudentReports", MyReportsForm.NotTurnedInFilter) opens the list on "Not turned in"
+        public const string NotTurnedInFilter = "filter:NotTurnedIn";
+
         private DataTable reports;
         private DataRow selectedReport;
         private DataRow match;
+        private bool staff;
+
+        // Where the staff's second button goes (an item or a claim)
+        private string openPageKey;
+        private string openPageData;
 
         public MyReportsForm()
         {
             InitializeComponent();
+        }
+
+        public override string RailKey
+        {
+            get { return Session.IsStudent ? null : "StudentReports"; }
+        }
+
+        public override bool ReloadsByItself
+        {
+            get { return true; }
         }
 
         public override void OnPageShown(object data)
@@ -26,7 +46,16 @@ namespace iFOUND
             if (IsDesignMode)
                 return;
 
+            staff = !Session.IsStudent;
+            if (staff)
+                ShowStaffLabels();
+
             string reportNumber = data as string;
+            if (reportNumber == NotTurnedInFilter)
+            {
+                chipNotTurnedIn.Selected = true;
+                reportNumber = null;
+            }
             if (reportNumber == null && selectedReport != null)
                 reportNumber = selectedReport["ReportNumber"].ToString();
             LoadReports();
@@ -40,31 +69,62 @@ namespace iFOUND
             OnPageShown(null);
         }
 
+        private void ShowStaffLabels()
+        {
+            lblListContext.Text = "Lost and found reports from students";
+            lblListTitle.Text = "Reports";
+            txtBoxSearch.Placeholder = "Search by item, report number, or student";
+            chipNotTurnedIn.Visible = true;
+            lblYoursTitle.Text = "What the student reported";
+            emptyReports.Title = "No reports yet";
+            emptyReports.Message = "When a student reports a lost or found item, it shows up here.";
+            emptyReports.ButtonText = "";
+        }
+
         private void LoadReports()
         {
             try
             {
-                reports = ReportRepository.GetMyReports(Session.CurrentUser.UserID);
+                if (staff)
+                    reports = ReportRepository.GetAllReports();
+                else
+                    reports = ReportRepository.GetMyReports(Session.CurrentUser.UserID);
             }
             catch (SqlException ex)
             {
                 reports = new DataTable();
-                ShowError("Your reports could not be loaded.\n\n" + ex.Message);
+                ShowError("The reports could not be loaded.\n\n" + ex.Message);
             }
 
             int lost = 0;
             int found = 0;
+            int notTurnedIn = 0;
             foreach (DataRow row in reports.Rows)
             {
                 if (row["ReportType"].ToString() == "Lost")
                     lost++;
                 else
                     found++;
+                if (row["Status"].ToString() == "NotTurnedIn")
+                    notTurnedIn++;
             }
-            SetChip(chipAll, "Everything " + reports.Rows.Count.ToString());
-            SetChip(chipLost, "I lost " + lost.ToString());
-            SetChip(chipFound, "I found " + found.ToString());
-            chipLost.Left = chipAll.Right + 6;
+
+            if (staff)
+            {
+                SetChip(chipAll, "All " + reports.Rows.Count.ToString());
+                SetChip(chipNotTurnedIn, "Not turned in " + notTurnedIn.ToString());
+                SetChip(chipLost, "Lost " + lost.ToString());
+                SetChip(chipFound, "Found " + found.ToString());
+                chipNotTurnedIn.Left = chipAll.Right + 6;
+                chipLost.Left = chipNotTurnedIn.Right + 6;
+            }
+            else
+            {
+                SetChip(chipAll, "Everything " + reports.Rows.Count.ToString());
+                SetChip(chipLost, "I lost " + lost.ToString());
+                SetChip(chipFound, "I found " + found.ToString());
+                chipLost.Left = chipAll.Right + 6;
+            }
             chipFound.Left = chipLost.Right + 6;
             DisplayReports();
         }
@@ -72,13 +132,16 @@ namespace iFOUND
         private void SetChip(Chip chip, string text)
         {
             chip.Text = text;
+            // The staff have four chips on the same line, so theirs are a little tighter
+            int padding = staff ? 20 : 27;
             using (Graphics g = chip.CreateGraphics())
-                chip.Width = TextRenderer.MeasureText(g, text, chip.Font, Size.Empty, TextFormatFlags.NoPadding).Width + 27;
+                chip.Width = TextRenderer.MeasureText(g, text, chip.Font, Size.Empty, TextFormatFlags.NoPadding).Width + padding;
         }
 
         private void DisplayReports()
         {
             string type = chipLost.Selected ? "Lost" : (chipFound.Selected ? "Found" : "");
+            bool onlyNotTurnedIn = chipNotTurnedIn.Selected;
             string search = txtBoxSearch.Text.Trim().ToLower();
 
             pnlReports.SuspendLayout();
@@ -90,8 +153,11 @@ namespace iFOUND
             {
                 if (type.Length > 0 && row["ReportType"].ToString() != type)
                     continue;
+                if (onlyNotTurnedIn && row["Status"].ToString() != "NotTurnedIn")
+                    continue;
                 if (search.Length > 0 && !row["ItemName"].ToString().ToLower().Contains(search)
-                    && !row["ReportNumber"].ToString().ToLower().Contains(search))
+                    && !row["ReportNumber"].ToString().ToLower().Contains(search)
+                    && !(staff && row["ReportedByName"].ToString().ToLower().Contains(search)))
                     continue;
 
                 ReportRowCard card = new ReportRowCard();
@@ -108,8 +174,17 @@ namespace iFOUND
                 pnlReports.Controls.Add(card);
                 y += card.Height + 8;
             }
+            // A long list gets a scroll bar; it goes in the margin on the right so the cards keep their width
+            // and the list never scrolls sideways
+            int cardWidth = pnlReports.Controls.Count > 0 ? pnlReports.Controls[0].Width : 0;
+            if (y > pnlReports.Height)
+                pnlReports.Width = Math.Min(pnlList.Width - pnlReports.Left, cardWidth + SystemInformation.VerticalScrollBarWidth);
+            else
+                pnlReports.Width = txtBoxSearch.Width;
             pnlReports.ResumeLayout();
-            lblNoResults.Visible = pnlReports.Controls.Count == 0 && search.Length > 0;
+            Theme.ApplyScrollBars(pnlReports);
+            lblNoResults.Visible = pnlReports.Controls.Count == 0 && (search.Length > 0 || onlyNotTurnedIn);
+            lblNoResults.Text = search.Length > 0 ? "No reports match your search." : "Every found report was turned in.";
             pnlReports.Visible = !lblNoResults.Visible;
         }
 
@@ -140,6 +215,14 @@ namespace iFOUND
                 if (row["ReportNumber"].ToString() == reportNumber)
                     selectedReport = row;
             }
+            // Without a number, open the first report in the list as it is filtered now
+            if (selectedReport == null && pnlReports.Controls.Count > 0)
+                reportNumber = ((ReportRowCard)pnlReports.Controls[0]).ReportNumber;
+            foreach (DataRow row in reports.Rows)
+            {
+                if (selectedReport == null && row["ReportNumber"].ToString() == reportNumber)
+                    selectedReport = row;
+            }
             if (selectedReport == null && reports.Rows.Count > 0)
                 selectedReport = reports.Rows[0];
 
@@ -147,6 +230,8 @@ namespace iFOUND
             {
                 ReportRowCard card = (ReportRowCard)control;
                 card.Selected = selectedReport != null && card.ReportNumber == selectedReport["ReportNumber"].ToString();
+                if (card.Selected)
+                    pnlReports.ScrollControlIntoView(card);
             }
             DisplayReport();
         }
@@ -179,25 +264,30 @@ namespace iFOUND
             }
             bool suggested = match != null && match["MatchStatus"].ToString() == "Suggested";
 
-            lblContext.Text = "Report " + row["ReportNumber"].ToString() + " · " + (lost ? "I lost" : "I found") + " · " + row["ItemName"].ToString();
-            if (status == "Cancelled")
-                lblTitle.Text = "You cancelled this report";
-            else if (suggested)
-                lblTitle.Text = "Is this your " + shortName + "?";
-            else if (status == "Resolved" || claimStatus == "Returned")
-                lblTitle.Text = "You got your " + shortName + " back";
-            else if (match != null)
-                lblTitle.Text = "We found your " + shortName;
-            else if (lost)
-                lblTitle.Text = "Still looking for your " + shortName;
-            else if (status == "TurnedIn")
-                lblTitle.Text = "Thank you for turning it in";
+            if (staff)
+                DisplayStaffHeading(row, lost, status, claimStatus, ItemPhrase(row["ItemName"].ToString()), suggested);
             else
-                lblTitle.Text = "Bring the " + shortName + " to the office";
+            {
+                lblContext.Text = "Report " + row["ReportNumber"].ToString() + " · " + (lost ? "I lost" : "I found") + " · " + row["ItemName"].ToString();
+                if (status == "Cancelled")
+                    lblTitle.Text = "You cancelled this report";
+                else if (suggested)
+                    lblTitle.Text = "Is this your " + shortName + "?";
+                else if (status == "Resolved" || claimStatus == "Returned")
+                    lblTitle.Text = "You got your " + shortName + " back";
+                else if (match != null)
+                    lblTitle.Text = "We found your " + shortName;
+                else if (lost)
+                    lblTitle.Text = "Still looking for your " + shortName;
+                else if (status == "TurnedIn")
+                    lblTitle.Text = "Thank you for turning it in";
+                else
+                    lblTitle.Text = "Bring the " + shortName + " to the office";
 
-            // The matching rule only applies to lost reports
-            icoCompareInfo.Visible = lost;
-            lblCompareInfo.Visible = lost;
+                // The matching rule only applies to lost reports
+                icoCompareInfo.Visible = lost;
+                lblCompareInfo.Visible = lost;
+            }
 
             lblYourReportNo.Text = row["ReportNumber"].ToString();
             lblYourItem.Text = row["ItemName"].ToString();
@@ -212,6 +302,8 @@ namespace iFOUND
             pnlNoMatch.Visible = match == null;
             if (match != null)
                 DisplayMatch();
+            else if (staff)
+                DisplayStaffNoMatch(row, lost, status);
             else if (status == "Cancelled")
                 SetNoMatch(FaIcon.Ban, "This report is closed", "You cancelled it, so it no longer shows up for the office.");
             else if (lost)
@@ -220,6 +312,13 @@ namespace iFOUND
                 SetNoMatch(FaIcon.CircleCheck, "Logged as " + row["LoggedItemNumber"].ToString(), "The office keeps it until the owner claims it.");
             else
                 SetNoMatch(FaIcon.BoxOpen, "Not turned in yet", "Bring it to the Lost & Found Office so the owner can claim it.");
+
+            if (staff)
+            {
+                DisplayStaffActions(row, lost, status, claimStatus);
+                pnlCancelBar.Visible = false;
+                return;
+            }
 
             // "This is mine" only for a suggested match; an existing claim gets a link instead
             pnlActions.Visible = suggested || row["ClaimNumber"] != DBNull.Value;
@@ -237,6 +336,102 @@ namespace iFOUND
             lblCancelHint.Text = lost
                 ? "Cancel it if you already got your " + shortName + " back."
                 : "Cancel it if you no longer have the " + shortName + ".";
+        }
+
+        // The staff read the same report about someone else, so the words change
+        private void DisplayStaffHeading(DataRow row, bool lost, string status, string claimStatus, string itemPhrase, bool suggested)
+        {
+            string student = row["ReportedByName"].ToString();
+            lblContext.Text = "Report " + row["ReportNumber"].ToString() + " · " + (lost ? "Lost" : "Found") + " · sent by "
+                + student + " (" + row["ReportedByIDNumber"].ToString() + ")";
+
+            if (status == "Cancelled")
+                lblTitle.Text = student + " cancelled this report";
+            else if (suggested)
+                lblTitle.Text = "Possible match for " + student + "’s " + itemPhrase;
+            else if (status == "Resolved" || claimStatus == "Returned")
+                lblTitle.Text = "Given back to " + student;
+            else if (match != null)
+                lblTitle.Text = student + " claimed " + match["ItemNumber"].ToString();
+            else if (lost)
+                lblTitle.Text = student + " is still looking for the " + itemPhrase;
+            else if (status == "TurnedIn")
+                lblTitle.Text = "Turned in and logged as " + row["LoggedItemNumber"].ToString();
+            else
+                lblTitle.Text = student + " still has the " + itemPhrase;
+
+            icoCompareInfo.Visible = true;
+            lblCompareInfo.Visible = true;
+            lblCompareInfo.Text = lost
+                ? "iFOUND compares this report with every item logged: same category and place, found on or after the day it was lost."
+                : "A found report becomes an item only when the student brings it to the desk and it is logged into a locker.";
+        }
+
+        private void DisplayStaffNoMatch(DataRow row, bool lost, string status)
+        {
+            string firstName = FirstName(row["ReportedByName"].ToString());
+            if (status == "Cancelled")
+                SetNoMatch(FaIcon.Ban, "This report is closed", firstName + " cancelled it.");
+            else if (lost)
+                SetNoMatch(FaIcon.MagnifyingGlass, "Nothing like it was turned in yet", "When a matching item is logged, it shows up here and " + firstName + " is told on their home page.");
+            else if (status == "TurnedIn")
+                SetNoMatch(FaIcon.CircleCheck, "Logged as " + row["LoggedItemNumber"].ToString(), "It stays in its locker until the owner claims it.");
+            else
+                SetNoMatch(FaIcon.BoxOpen, "Not turned in yet", firstName + " still has it. When it is brought to the desk, receive it and choose a locker.");
+        }
+
+        private void DisplayStaffActions(DataRow row, bool lost, string status, string claimStatus)
+        {
+            string firstName = FirstName(row["ReportedByName"].ToString());
+            openPageKey = null;
+            openPageData = null;
+            btnNotMine.Visible = false;
+            btnThisIsMine.Visible = false;
+            btnSeeClaim.Visible = false;
+
+            if (!lost && status == "NotTurnedIn")
+            {
+                SetButton(btnThisIsMine, "Receive and log it", FaIcon.BoxOpen);
+                btnThisIsMine.Left = 0;
+                btnThisIsMine.Visible = true;
+                lblActionHint.Text = "Use this when " + firstName + " brings it to the desk. You choose its locker next.";
+            }
+            else if (claimStatus == "Pending" || claimStatus == "MoreProof")
+            {
+                openPageKey = "ReviewClaims";
+                openPageData = row["ClaimNumber"].ToString();
+                SetButton(btnSeeClaim, "Open claim", FaIcon.UserCheck);
+                lblActionHint.Text = "Claim " + openPageData + " " + ClaimWords(claimStatus) + ".";
+            }
+            else if (!lost && status == "TurnedIn")
+            {
+                openPageKey = "AllItems";
+                openPageData = row["LoggedItemNumber"].ToString();
+                SetButton(btnSeeClaim, "Open " + openPageData, FaIcon.BoxesStacked);
+                lblActionHint.Text = "See its locker, its history and any claims.";
+            }
+            else if (match != null)
+            {
+                openPageKey = "AllItems";
+                openPageData = match["ItemNumber"].ToString();
+                SetButton(btnSeeClaim, "Open " + openPageData, FaIcon.BoxesStacked);
+                lblActionHint.Text = match["MatchStatus"].ToString() == "Suggested"
+                    ? firstName + " was told about it and can claim it from their home page."
+                    : (row["ClaimNumber"] == DBNull.Value ? "" : "Claim " + row["ClaimNumber"].ToString() + " " + ClaimWords(claimStatus) + ".");
+            }
+
+            btnSeeClaim.Visible = openPageKey != null;
+            pnlActions.Visible = btnThisIsMine.Visible || btnSeeClaim.Visible;
+            lblActionHint.Left = (btnThisIsMine.Visible ? btnThisIsMine.Right : btnSeeClaim.Right) + 10;
+            lblActionHint.Width = pnlActions.Width - lblActionHint.Left;
+        }
+
+        private static void SetButton(ActionButton button, string text, FaIcon icon)
+        {
+            button.Text = text;
+            button.Icon = icon;
+            using (Graphics g = button.CreateGraphics())
+                button.Width = TextRenderer.MeasureText(g, text, button.Font, Size.Empty, TextFormatFlags.NoPadding).Width + 58;
         }
 
         private void DisplayMatch()
@@ -282,6 +477,13 @@ namespace iFOUND
 
         private void btnThisIsMine_Click(object sender, EventArgs e)
         {
+            if (staff)
+            {
+                // Logging the item marks the report as turned in
+                if (selectedReport != null)
+                    GoTo("LogItem", selectedReport["ReportNumber"].ToString());
+                return;
+            }
             if (match != null)
                 GoTo("ClaimItem", match["ItemNumber"].ToString());
         }
@@ -294,6 +496,12 @@ namespace iFOUND
             {
                 ReportRepository.MarkNotMine(Convert.ToInt32(selectedReport["ReportID"]), Convert.ToInt32(match["ItemID"]), Session.CurrentUser.UserID);
                 OnPageShown(selectedReport["ReportNumber"].ToString());
+                UpdateRailBadges();
+            }
+            catch (InvalidInputException ex)
+            {
+                ShowError(ex.Message);
+                OnPageShown(selectedReport["ReportNumber"].ToString());
             }
             catch (SqlException ex)
             {
@@ -303,6 +511,12 @@ namespace iFOUND
 
         private void btnSeeClaim_Click(object sender, EventArgs e)
         {
+            if (staff)
+            {
+                if (openPageKey != null)
+                    GoTo(openPageKey, openPageData);
+                return;
+            }
             if (selectedReport != null && selectedReport["ClaimNumber"] != DBNull.Value)
                 GoTo("MyTickets", selectedReport["ClaimNumber"].ToString());
         }
@@ -322,6 +536,7 @@ namespace iFOUND
             {
                 ReportRepository.CancelMyReport(Convert.ToInt32(selectedReport["ReportID"]), Session.CurrentUser.UserID);
                 OnPageShown(selectedReport["ReportNumber"].ToString());
+                UpdateRailBadges();
             }
             catch (InvalidInputException ex)
             {
@@ -341,9 +556,11 @@ namespace iFOUND
         private string MetaLine(DataRow row)
         {
             DateTime eventDate = Convert.ToDateTime(row["EventDate"]);
-            if (row["ReportType"].ToString() == "Lost")
-                return "I lost · " + row["LocationName"].ToString() + " · " + eventDate.ToString("MMM d");
-            return "I found · " + row["LocationName"].ToString() + " · " + eventDate.ToString("MMM d, h:mm tt");
+            bool lost = row["ReportType"].ToString() == "Lost";
+            string who = staff ? FirstName(row["ReportedByName"].ToString()) + (lost ? " lost" : " found") : (lost ? "I lost" : "I found");
+            if (lost)
+                return who + " · " + row["LocationName"].ToString() + " · " + eventDate.ToString("MMM d");
+            return who + " · " + row["LocationName"].ToString() + " · " + eventDate.ToString(staff ? "MMM d" : "MMM d, h:mm tt");
         }
 
         private string TagText(DataRow row, out TagStatus colors)
@@ -391,6 +608,21 @@ namespace iFOUND
             string claimStatus = row["ClaimStatus"].ToString();
             string shortName = ShortName(row["ItemName"].ToString());
 
+            if (staff)
+            {
+                if (status == "Cancelled")
+                    return "Cancelled by the student.";
+                if (row["ReportType"].ToString() == "Found")
+                    return status == "TurnedIn" ? "Logged as " + row["LoggedItemNumber"].ToString() + "." : "The student still has it.";
+                if (status == "Resolved" || claimStatus == "Returned")
+                    return "Given back.";
+                if (Convert.ToInt32(row["SuggestedCount"]) > 0)
+                    return "A possible match was logged.";
+                if (claimStatus.Length > 0)
+                    return "Claim " + ClaimWords(claimStatus) + ".";
+                return "Nothing like it was turned in yet.";
+            }
+
             if (status == "Cancelled")
                 return "You cancelled this report.";
             if (row["ReportType"].ToString() == "Found")
@@ -417,6 +649,22 @@ namespace iFOUND
                 case "Returned": return "is done";
                 default: return "was withdrawn";
             }
+        }
+
+        // "Ana Lopez" -> "Ana"
+        private static string FirstName(string fullName)
+        {
+            int space = fullName.IndexOf(' ');
+            return space > 0 ? fullName.Substring(0, space) : fullName;
+        }
+
+        // "Black umbrella, wooden handle" -> "black umbrella", "Red Hydro Flask 40oz" -> "red Hydro Flask 40oz"
+        private static string ItemPhrase(string itemName)
+        {
+            string name = itemName.Split(',')[0].Trim();
+            if (name.Length < 2 || Char.IsUpper(name[1]))
+                return name;
+            return Char.ToLower(name[0]) + name.Substring(1);
         }
 
         // "Black umbrella, wooden handle" -> "umbrella", "Pink pencil case" -> "pencil case"

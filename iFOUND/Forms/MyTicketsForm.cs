@@ -36,6 +36,11 @@ namespace iFOUND
             SelectClaim(claimNumber);
         }
 
+        public override bool ReloadsByItself
+        {
+            get { return true; }
+        }
+
         public override void RefreshPage()
         {
             if (IsDesignMode || claims == null)
@@ -230,7 +235,12 @@ namespace iFOUND
             }
             else if (status == "MoreProof")
             {
-                review = NewStep(FaIcon.CircleDot, ColorRole.Link, "The office needs more proof", "Bring a receipt, a photo or anything else that shows it is yours.");
+                string asked = OfficeNote(row, false);
+                if (asked.Length == 0)
+                    asked = "Bring a receipt, a photo or anything else that shows it is yours.";
+                else
+                    asked = "The office wrote: “" + asked + "”\nBring it to the office with your school ID.";
+                review = NewStep(FaIcon.CircleDot, ColorRole.Link, "The office needs more proof", asked);
                 review.Current = true;
             }
             else if (status == "OnHold")
@@ -240,7 +250,8 @@ namespace iFOUND
             }
             else if (status == "Declined")
             {
-                review = NewStep(FaIcon.CircleXmark, ColorRole.BadTagInk, "The office declined it", DateAndTime(row["DateReviewed"]) + " · " + Sentence(row["DeclineReason"].ToString()));
+                review = NewStep(FaIcon.CircleXmark, ColorRole.BadTagInk, "The office declined it",
+                    DateAndTime(row["DateReviewed"]) + " · " + Sentence(row["DeclineReason"].ToString()) + NoteLine(OfficeNote(row, true)));
             }
             else if (status == "Withdrawn")
             {
@@ -248,7 +259,8 @@ namespace iFOUND
             }
             else
             {
-                review = NewStep(FaIcon.CircleCheck, ColorRole.OkText, "The office approved it", DateAndTime(row["DateReviewed"]));
+                review = NewStep(FaIcon.CircleCheck, ColorRole.OkText, "The office approved it",
+                    DateAndTime(row["DateReviewed"]) + NoteLine(OfficeNote(row, true)));
                 if (status == "Approved")
                 {
                     pickup.StepIcon = FaIcon.CircleDot;
@@ -316,6 +328,31 @@ namespace iFOUND
             step.Title = title;
             step.Detail = detail;
             return step;
+        }
+
+        // What the office wrote to the student. sinceReview = true skips messages from before the decision,
+        // like an earlier request for more proof.
+        private string OfficeNote(DataRow row, bool sinceReview)
+        {
+            DateTime? since = null;
+            if (sinceReview && row["DateReviewed"] != DBNull.Value)
+                since = Convert.ToDateTime(row["DateReviewed"]);
+            try
+            {
+                return ClaimRepository.GetOfficeNote(Convert.ToInt32(row["ClaimID"]), Session.CurrentUser.UserID, since);
+            }
+            catch (SqlException ex)
+            {
+                ShowError("Could not load the office’s message. " + ex.Message);
+                return "";
+            }
+        }
+
+        private static string NoteLine(string note)
+        {
+            if (note.Length == 0)
+                return "";
+            return "\nThe office wrote: “" + note + "”";
         }
 
         // The short line under the item name in the list

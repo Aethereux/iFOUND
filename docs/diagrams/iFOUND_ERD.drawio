@@ -110,7 +110,7 @@
           <mxGeometry height="22" width="250" y="230" as="geometry" />
         </mxCell>
         <mxCell id="e_ITEM" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#0070BC;fontColor=#FFFFFF;strokeColor=#0B5E9E;swimlaneFillColor=#FFFFFF;fontSize=14;" value="ITEM" vertex="1">
-          <mxGeometry height="252" width="250" x="640" y="520" as="geometry" />
+          <mxGeometry height="274" width="250" x="640" y="520" as="geometry" />
         </mxCell>
         <mxCell id="e_ITEM_0" parent="e_ITEM" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=12;fontStyle=4;fontColor=#0070BC;" value="ItemID" vertex="1">
           <mxGeometry height="22" width="250" y="32" as="geometry" />
@@ -141,6 +141,9 @@
         </mxCell>
         <mxCell id="e_ITEM_9" parent="e_ITEM" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=12;fontStyle=0;fontColor=#191A1F;" value="ArchiveReason" vertex="1">
           <mxGeometry height="22" width="250" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ITEM_10" parent="e_ITEM" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=12;fontStyle=0;fontColor=#191A1F;" value="KeptSince" vertex="1">
+          <mxGeometry height="22" width="250" y="252" as="geometry" />
         </mxCell>
         <mxCell id="e_CLAIM" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#0070BC;fontColor=#FFFFFF;strokeColor=#0B5E9E;swimlaneFillColor=#FFFFFF;fontSize=14;" value="CLAIM" vertex="1">
           <mxGeometry height="274" width="250" x="950" y="400" as="geometry" />

@@ -39,7 +39,7 @@ namespace iFOUND
                 main.StartPosition = FormStartPosition.Manual;
                 main.ShowInTaskbar = false;
                 main.Location = new Point(-4000, 0);
-                main.ClientSize = new Size(1366, 768);
+                main.ClientSize = ShotSize();
                 main.StartPage = target;
                 main.StartData = data;
                 PlaceForCapture(main);
@@ -68,6 +68,16 @@ namespace iFOUND
 
             bitmap.Save(outFile, ImageFormat.Png);
             bitmap.Dispose();
+        }
+
+        // IFOUND_SHOT_SIZE=1920x1009 captures the window at another size, like a maximized one
+        private static Size ShotSize()
+        {
+            string size = Environment.GetEnvironmentVariable("IFOUND_SHOT_SIZE");
+            if (string.IsNullOrEmpty(size))
+                return new Size(1366, 768);
+            string[] parts = size.Split('x');
+            return new Size(Convert.ToInt32(parts[0]), Convert.ToInt32(parts[1]));
         }
 
         private static User FindUser(string role)

@@ -108,7 +108,7 @@ namespace iFOUND.Controls
             }
         }
 
-        // Maps the short codes stored in the database (see docs/SCHEMA_V2.md) to a tag
+        // Maps the short codes stored in the database (see Database/01_Schema.sql) to a tag
         public static TagStatus FromItemStatus(string code)
         {
             switch (code)

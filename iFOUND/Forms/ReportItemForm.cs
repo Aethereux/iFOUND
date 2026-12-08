@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -26,6 +27,7 @@ namespace iFOUND
         // No longer asked on this screen, but an older report keeps what it saved
         private string hiddenDetails;
         private int otherCategoryID;
+        private string officeHours = "Mon to Fri, 8:00 AM to 5:00 PM";
 
         public ReportItemForm()
         {
@@ -43,6 +45,9 @@ namespace iFOUND
             string text = data as string;
             try
             {
+                Dictionary<string, string> settings = LookupRepository.GetSettings();
+                if (settings.ContainsKey("OfficeHours"))
+                    officeHours = settings["OfficeHours"];
                 DisplayLists();
                 ClearForm();
                 if (text != null && text.StartsWith("RP-"))
@@ -215,7 +220,7 @@ namespace iFOUND
             else
             {
                 tagStep1.Status = TagStatus.NotTurnedIn;
-                lblStep2Text.Text = "Bring the item to the Lost & Found Office (Mon to Fri, 8:00 AM to 5:00 PM). Staff will log it and keep it safe.";
+                lblStep2Text.Text = "Bring the item to the Lost & Found Office (" + officeHours + "). Staff will log it and keep it safe.";
                 lblStep3Text.Text = "It appears in **Found on campus** so the owner can say “This is mine”.";
             }
 

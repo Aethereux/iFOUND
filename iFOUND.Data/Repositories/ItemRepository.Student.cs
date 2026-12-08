@@ -14,11 +14,12 @@ namespace iFOUND.Data
                 "SELECT ItemID, ItemNumber, ItemName, CategoryName, FoundAt, DateFound, Status " +
                 "FROM vw_PublicItems " +
                 "WHERE (@Category = '' OR CategoryName = @Category) " +
-                "AND (@Search = '' OR ItemName LIKE '%' + @Search + '%' " +
-                "OR PublicDescription LIKE '%' + @Search + '%' OR FoundAt LIKE '%' + @Search + '%') " +
+                "AND (@Search = '' OR ItemName LIKE @Like " +
+                "OR PublicDescription LIKE @Like OR FoundAt LIKE @Like) " +
                 "ORDER BY ItemNumber DESC",
                 new SqlParameter("@Category", category),
-                new SqlParameter("@Search", search.Trim()));
+                new SqlParameter("@Search", search.Trim()),
+                new SqlParameter("@Like", DbHelper.LikePattern(search)));
         }
 
         // null when the item is not in the office anymore (given back, archived) or doesn't exist

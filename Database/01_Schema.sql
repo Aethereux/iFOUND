@@ -1,5 +1,5 @@
 /* =========================================================
-   iFOUND - 01 Schema (v2, 15 tables)
+   iFOUND - 01 Schema (15 tables)
    Status columns store short codes; C# maps them to screen labels.
    ========================================================= */
 
@@ -87,6 +87,7 @@ CREATE TABLE Items
     ArchivedBy          INT            NULL,
     ArchiveReason       NVARCHAR(200)  NULL,
     DateArchived        DATETIME       NULL,
+    KeptSince           DATETIME       NULL,       -- the archive clock starts here instead of DateFound after a restore or an expired ticket
     CONSTRAINT pk_Items PRIMARY KEY (ItemID),
     CONSTRAINT uq_Items_ItemNumber UNIQUE (ItemNumber),
     CONSTRAINT fk_Items_Categories FOREIGN KEY (CategoryID) REFERENCES Categories (CategoryID),

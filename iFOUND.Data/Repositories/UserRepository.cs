@@ -29,10 +29,13 @@ namespace iFOUND.Data
             int userID = Convert.ToInt32(row["UserID"]);
             if (!PasswordHelper.Verify(password, (byte[])row["PasswordHash"], (byte[])row["PasswordSalt"]))
             {
-                // Lock after the 5th wrong password in a row
+                // Lock after the 5th wrong password in a row. Once a lock has ended, counting starts over.
                 DbHelper.ExecuteNonQuery(
-                    "UPDATE Users SET FailedSignIns = FailedSignIns + 1, " +
-                    "LockedUntil = CASE WHEN FailedSignIns + 1 >= @Max THEN DATEADD(MINUTE, @Minutes, GETDATE()) ELSE NULL END " +
+                    "DECLARE @v_Failed INT; " +
+                    "SELECT @v_Failed = CASE WHEN LockedUntil <= GETDATE() THEN 0 ELSE FailedSignIns END + 1 " +
+                    "FROM Users WHERE UserID = @UserID; " +
+                    "UPDATE Users SET FailedSignIns = @v_Failed, " +
+                    "LockedUntil = CASE WHEN @v_Failed >= @Max THEN DATEADD(MINUTE, @Minutes, GETDATE()) ELSE NULL END " +
                     "WHERE UserID = @UserID",
                     new SqlParameter("@Max", MaxFailedSignIns),
                     new SqlParameter("@Minutes", LockMinutes),

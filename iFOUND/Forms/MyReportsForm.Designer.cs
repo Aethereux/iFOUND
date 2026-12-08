@@ -35,6 +35,7 @@ namespace iFOUND
             this.chipAll = new iFOUND.Controls.Chip();
             this.chipLost = new iFOUND.Controls.Chip();
             this.chipFound = new iFOUND.Controls.Chip();
+            this.chipNotTurnedIn = new iFOUND.Controls.Chip();
             this.lblNoResults = new iFOUND.Controls.ThemedLabel();
             this.pnlReports = new iFOUND.Controls.ThemedPanel();
             this.lblContext = new iFOUND.Controls.ThemedLabel();
@@ -110,6 +111,7 @@ namespace iFOUND
             this.pnlList.Controls.Add(this.chipAll);
             this.pnlList.Controls.Add(this.chipLost);
             this.pnlList.Controls.Add(this.chipFound);
+            this.pnlList.Controls.Add(this.chipNotTurnedIn);
             this.pnlList.Controls.Add(this.lblNoResults);
             this.pnlList.Controls.Add(this.pnlReports);
             this.pnlList.Dock = System.Windows.Forms.DockStyle.Left;
@@ -187,6 +189,19 @@ namespace iFOUND
             this.chipFound.Text = "I found 1";
             this.chipFound.SelectedChanged += new System.EventHandler(this.chip_SelectedChanged);
             //
+            // chipNotTurnedIn
+            //
+            this.chipNotTurnedIn.BoldWhenSelected = true;
+            this.chipNotTurnedIn.Font = new System.Drawing.Font("Rubik Medium", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.chipNotTurnedIn.GroupName = "show";
+            this.chipNotTurnedIn.Location = new System.Drawing.Point(282, 131);
+            this.chipNotTurnedIn.Name = "chipNotTurnedIn";
+            this.chipNotTurnedIn.Size = new System.Drawing.Size(124, 34);
+            this.chipNotTurnedIn.TabIndex = 6;
+            this.chipNotTurnedIn.Text = "Not turned in 3";
+            this.chipNotTurnedIn.Visible = false;
+            this.chipNotTurnedIn.SelectedChanged += new System.EventHandler(this.chip_SelectedChanged);
+            //
             // lblNoResults
             //
             this.lblNoResults.AutoSize = true;
@@ -201,6 +216,8 @@ namespace iFOUND
             //
             // pnlReports
             //
+            this.pnlReports.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)));
             this.pnlReports.AutoScroll = true;
             this.pnlReports.Location = new System.Drawing.Point(16, 179);
             this.pnlReports.Name = "pnlReports";
@@ -812,6 +829,7 @@ namespace iFOUND
         private iFOUND.Controls.Chip chipAll;
         private iFOUND.Controls.Chip chipLost;
         private iFOUND.Controls.Chip chipFound;
+        private iFOUND.Controls.Chip chipNotTurnedIn;
         private iFOUND.Controls.ThemedLabel lblNoResults;
         private iFOUND.Controls.ThemedPanel pnlReports;
         private iFOUND.Controls.ThemedLabel lblContext;

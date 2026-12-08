@@ -39,8 +39,13 @@ namespace iFOUND.Data
                     SqlCommand approve = NewProcedure("usp_ApproveClaim", connection, transaction);
                     approve.Parameters.AddWithValue("@ClaimID", claimID.Value);
                     approve.Parameters.AddWithValue("@ReviewedBy", givenBy);
-                    approve.Parameters.AddWithValue("@MarksMatch", idChecked);
-                approve.Parameters.AddWithValue("@IDChecked", idChecked);
+                    // The desk reviews a walk-in with the owner and the item in front of them, so its checks fill the review:
+                    // the serial (or the owner looking the item over when it has none) for the marks,
+                    // and the owner confirming the item for the place, date and description.
+                    approve.Parameters.AddWithValue("@MarksMatch", serialChecked.HasValue ? serialChecked.Value : itemComplete);
+                    approve.Parameters.AddWithValue("@PlaceDateOk", itemComplete);
+                    approve.Parameters.AddWithValue("@DescriptionOk", itemComplete);
+                    approve.Parameters.AddWithValue("@IDChecked", idChecked);
                     SqlParameter ticket = approve.Parameters.Add(DbHelper.Output("@TicketNumber", SqlDbType.VarChar, 15));
                     approve.ExecuteNonQuery();
                     ticketNumber = ticket.Value.ToString();

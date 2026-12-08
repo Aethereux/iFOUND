@@ -15,7 +15,7 @@ namespace iFOUND
             { "AllItems", "AllItemsForm" },
             { "Accounts", "AccountsForm" },
             { "ActivityLog", "ActivityLogForm" },
-            { "Reports", "ReportsForm" },
+            { "Statistics", "ReportsForm" },
             { "Settings", "SettingsForm" },
             { "DeskHome", "DeskHomeForm" },
             { "LogItem", "LogItemForm" },
@@ -25,18 +25,19 @@ namespace iFOUND
             { "ReportForm", "ReportItemForm" },
             { "MyTickets", "MyTicketsForm" },
             { "MyReports", "MyReportsForm" },
+            { "StudentReports", "MyReportsForm" },
             { "AccountSettings", "AccountSettingsForm" }
         };
 
         // Pages only an admin may open
         private static readonly List<string> adminOnly = new List<string>
         {
-            "AdminHome", "Accounts", "Reports", "Settings"
+            "AdminHome", "Accounts", "Statistics", "Settings"
         };
 
         private static readonly List<string> staffOnly = new List<string>
         {
-            "Search", "ReviewClaims", "AllItems", "ActivityLog", "DeskHome", "LogItem", "GiveBack"
+            "Search", "ReviewClaims", "AllItems", "StudentReports", "ActivityLog", "DeskHome", "LogItem", "GiveBack"
         };
 
         public static bool Exists(string pageKey)

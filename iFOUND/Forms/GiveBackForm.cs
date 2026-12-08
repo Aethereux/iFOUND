@@ -403,7 +403,7 @@ namespace iFOUND
                 }
 
                 PrintSlip(slip, name + ", " + idNumber, ticketNumber);
-                GoTo("DeskHome");
+                GoTo(Pages.HomeFor(Session.CurrentUser));
             }
             catch (InvalidInputException ex)
             {
@@ -438,7 +438,7 @@ namespace iFOUND
                         dialog.Reason);
 
                     PrintSlip(slip, dialog.GivenTo + ", " + dialog.IDNumber, "None (given back by admin)");
-                    GoTo("DeskHome");
+                    GoTo(Pages.HomeFor(Session.CurrentUser));
                 }
                 catch (SqlException ex)
                 {
@@ -532,7 +532,7 @@ namespace iFOUND
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
-            GoTo("DeskHome");
+            GoTo(Pages.HomeFor(Session.CurrentUser));
         }
     }
 }

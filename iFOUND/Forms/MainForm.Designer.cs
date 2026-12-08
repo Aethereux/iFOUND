@@ -28,8 +28,10 @@ namespace iFOUND
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.navRail = new iFOUND.Controls.NavRail();
             this.pnlContent = new iFOUND.Controls.ThemedPanel();
+            this.tmrReload = new System.Windows.Forms.Timer(this.components);
             this.SuspendLayout();
             //
             // navRail
@@ -52,6 +54,11 @@ namespace iFOUND
             this.pnlContent.Size = new System.Drawing.Size(1270, 768);
             this.pnlContent.TabIndex = 1;
             //
+            // tmrReload
+            //
+            this.tmrReload.Interval = 60000;
+            this.tmrReload.Tick += new System.EventHandler(this.tmrReload_Tick);
+            //
             // MainForm
             //
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -73,5 +80,6 @@ namespace iFOUND
 
         private iFOUND.Controls.NavRail navRail;
         private iFOUND.Controls.ThemedPanel pnlContent;
+        private System.Windows.Forms.Timer tmrReload;
     }
 }

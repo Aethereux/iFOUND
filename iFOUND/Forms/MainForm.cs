@@ -16,13 +16,15 @@ namespace iFOUND
     {
         private PageForm currentPage;
         private string currentKey;
-        private Stack<string> history;
+        private const int MaxHistory = 20;
+        private List<string> history;
+        private bool goingBack;
 
         public MainForm()
         {
             InitializeComponent();
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            history = new Stack<string>();
+            history = new List<string>();
             Theme.ThemeChanged += Theme_ThemeChanged;
         }
 
@@ -61,10 +63,7 @@ namespace iFOUND
             else
                 ShowPage(Pages.HomeFor(user), null);
 
-            // IT1811 04: badge counts come from a background thread so the window opens right away
-            Thread badgeThread = new Thread(LoadBadges);
-            badgeThread.IsBackground = true;
-            badgeThread.Start();
+            tmrReload.Start();
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -77,6 +76,9 @@ namespace iFOUND
         {
             if (!Pages.Exists(pageKey) || !Pages.CanOpen(pageKey))
                 return;
+
+            // Opening any page is usually right after a save, so the badges are counted again
+            LoadBadgesLater();
 
             if (pageKey == currentKey && currentPage != null)
             {
@@ -98,7 +100,13 @@ namespace iFOUND
             pnlContent.SuspendLayout();
             if (currentPage != null)
             {
-                history.Push(currentKey);
+                if (!goingBack)
+                {
+                    // Only the last 20 pages are kept, so a long session does not keep growing the list
+                    history.Add(currentKey);
+                    if (history.Count > MaxHistory)
+                        history.RemoveAt(0);
+                }
                 currentPage.NavigateRequested -= page_NavigateRequested;
                 pnlContent.Controls.Remove(currentPage);
                 currentPage.Dispose();
@@ -126,12 +134,20 @@ namespace iFOUND
 
         public void GoBack()
         {
+            // The page being left is not pushed, so each Back goes one more page back
             if (history.Count > 0)
             {
-                string previous = history.Pop();
-                ShowPage(previous, null);
-                if (history.Count > 0 && history.Peek() == currentKey)
-                    history.Pop();
+                goingBack = true;
+                try
+                {
+                    string previous = history[history.Count - 1];
+                    history.RemoveAt(history.Count - 1);
+                    ShowPage(previous, null);
+                }
+                finally
+                {
+                    goingBack = false;
+                }
             }
         }
 
@@ -141,7 +157,6 @@ namespace iFOUND
                 GoBack();
             else
                 ShowPage(e.PageKey, e.Data);
-            LoadBadgesLater();
         }
 
         private void navRail_NavigateRequested(object sender, PageNavigateEventArgs e)
@@ -188,7 +203,49 @@ namespace iFOUND
                 currentPage.RefreshPage();
         }
 
-        private void LoadBadgesLater()
+        // Another window (a student on another PC, or a second copy of iFOUND) may have saved
+        // something, so a page that only shows data loads it again when the user comes back
+        protected override void WndProc(ref Message m)
+        {
+            const int WM_ACTIVATEAPP = 0x001C;
+            base.WndProc(ref m);
+            if (m.Msg == WM_ACTIVATEAPP && m.WParam != IntPtr.Zero && IsHandleCreated)
+                BeginInvoke(new Action(ReloadCurrentPage));
+        }
+
+        // Every minute: the badges, plus the admin and front desk home pages, which only show counts.
+        // Lists are left alone so they don't jump back to the top while someone reads them.
+        private void tmrReload_Tick(object sender, EventArgs e)
+        {
+            if (Form.ActiveForm != this)
+                return;
+            if (currentKey == Pages.HomeFor(Session.CurrentUser) && !Session.IsStudent)
+                ReloadCurrentPage();
+            else
+                LoadBadgesLater();
+        }
+
+        private void ReloadCurrentPage()
+        {
+            // Not while a dialog or message box is open; the page may be in the middle of a save
+            if (Form.ActiveForm != this || currentPage == null)
+                return;
+
+            LoadBadgesLater();
+            if (!currentPage.ReloadsByItself)
+                return;
+            try
+            {
+                currentPage.RefreshPage();
+            }
+            catch (SqlException)
+            {
+                // The page keeps what it showed; the next reload tries again
+            }
+        }
+
+        // IT1811 04: badge counts come from a background thread so the window stays responsive
+        public void LoadBadgesLater()
         {
             Thread badgeThread = new Thread(LoadBadges);
             badgeThread.IsBackground = true;
@@ -208,6 +265,7 @@ namespace iFOUND
                         new SqlParameter("@UserID", user.UserID)));
                     badges["MyReports"] = Convert.ToInt32(DbHelper.ExecuteScalar(
                         "SELECT COUNT(DISTINCT R.ReportID) FROM Reports R INNER JOIN ReportMatches M ON M.ReportID = R.ReportID " +
+                        "INNER JOIN Items I ON I.ItemID = M.ItemID AND I.Status IN ('InOffice', 'UnderReview') " +
                         "WHERE R.ReportedBy = @UserID AND R.Status IN ('Open', 'Matched') AND M.MatchStatus = 'Suggested'",
                         new SqlParameter("@UserID", user.UserID)));
                 }
@@ -215,6 +273,8 @@ namespace iFOUND
                 {
                     badges["ReviewClaims"] = Convert.ToInt32(DbHelper.ExecuteScalar(
                         "SELECT COUNT(*) FROM Claims WHERE Status IN ('Pending', 'MoreProof')"));
+                    badges["StudentReports"] = Convert.ToInt32(DbHelper.ExecuteScalar(
+                        "SELECT COUNT(*) FROM Reports WHERE ReportType = 'Found' AND Status = 'NotTurnedIn'"));
                 }
 
                 if (IsHandleCreated && !IsDisposed)

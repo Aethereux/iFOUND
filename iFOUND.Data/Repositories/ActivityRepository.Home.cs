@@ -6,7 +6,8 @@ namespace iFOUND.Data
 {
     public static partial class ActivityRepository
     {
-        // Item, claim and give-back events of one day, latest first.
+        // Everything logged on one day (items, claims, give-backs, students' reports, accounts, settings), latest first.
+        // Rows stamped later than now are left out, so a new action is never pushed under them.
         // The joins bring the names the home screen needs to write each event as a sentence.
         public static DataTable GetDayEvents(DateTime day, int count)
         {
@@ -17,7 +18,7 @@ namespace iFOUND.Data
                 "       CASE LK.LockerType WHEN 'Drawer' THEN 'Drawer ' ELSE 'Locker ' END + LK.LockerCode AS LockerText, " +
                 "       R.SlipNumber, R.ReceivedByName, " +
                 "       C.ClaimNumber, C.Status AS ClaimStatus, CU.FullName AS ClaimantName, T.TicketNumber, " +
-                "       H.OnHoldName " +
+                "       H.OnHoldName, RP.ReportNumber, RP.ReportType, RP.ItemName AS ReportItemName, RP.Status AS ReportStatus " +
                 "FROM ActivityLog A " +
                 "LEFT JOIN Users U ON A.UserID = U.UserID " +
                 "LEFT JOIN Items LI ON A.RecordType = 'Item' AND A.RecordID = LI.ItemID " +
@@ -32,8 +33,8 @@ namespace iFOUND.Data
                 "             FROM Claims HC INNER JOIN Users HU ON HC.ClaimantID = HU.UserID " +
                 "             WHERE HC.ItemID = C.ItemID AND HC.Status = 'OnHold' " +
                 "             ORDER BY HC.DateSubmitted) H " +
-                "WHERE A.LogDate >= @Day AND A.LogDate < DATEADD(DAY, 1, @Day) " +
-                "  AND A.RecordType IN ('Item', 'Claim', 'Release') " +
+                "LEFT JOIN Reports RP ON A.RecordType = 'Report' AND A.RecordID = RP.ReportID " +
+                "WHERE A.LogDate >= @Day AND A.LogDate < DATEADD(DAY, 1, @Day) AND A.LogDate <= GETDATE() " +
                 "ORDER BY A.LogDate DESC, A.LogID DESC",
                 new SqlParameter("@Count", count),
                 new SqlParameter("@Day", day.Date));

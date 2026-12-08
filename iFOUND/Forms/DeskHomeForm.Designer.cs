@@ -354,10 +354,12 @@
             this.pnlCountReports.Controls.Add(this.lblReportsCount);
             this.pnlCountReports.Controls.Add(this.lblReportsCaption);
             this.pnlCountReports.CornerRadius = 4;
+            this.pnlCountReports.Cursor = System.Windows.Forms.Cursors.Hand;
             this.pnlCountReports.Location = new System.Drawing.Point(950, 201);
             this.pnlCountReports.Name = "pnlCountReports";
             this.pnlCountReports.Size = new System.Drawing.Size(296, 75);
             this.pnlCountReports.TabIndex = 7;
+            this.pnlCountReports.Click += new System.EventHandler(this.pnlCountReports_Click);
             //
             // lblReportsCount
             //
@@ -368,6 +370,7 @@
             this.lblReportsCount.Size = new System.Drawing.Size(17, 31);
             this.lblReportsCount.TabIndex = 0;
             this.lblReportsCount.Text = "3";
+            this.lblReportsCount.Click += new System.EventHandler(this.pnlCountReports_Click);
             //
             // lblReportsCaption
             //
@@ -378,6 +381,7 @@
             this.lblReportsCaption.Size = new System.Drawing.Size(181, 19);
             this.lblReportsCaption.TabIndex = 1;
             this.lblReportsCaption.Text = "found items not yet turned in";
+            this.lblReportsCaption.Click += new System.EventHandler(this.pnlCountReports_Click);
             //
             // pnlPickups
             //

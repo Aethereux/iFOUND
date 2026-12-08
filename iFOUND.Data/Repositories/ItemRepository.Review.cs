@@ -30,12 +30,13 @@ namespace iFOUND.Data
                 "LEFT JOIN Lockers K ON I.LockerID = K.LockerID " +
                 "LEFT JOIN Releases R ON R.ItemID = I.ItemID " +
                 "WHERE (@Status = '' OR I.Status = @Status) " +
-                "  AND (@Search = '' OR I.ItemName LIKE '%' + @Search + '%' " +
-                "       OR I.ItemNumber LIKE '%' + @Search + '%' OR K.LockerCode LIKE '%' + @Search + '%') " +
+                "  AND (@Search = '' OR I.ItemName LIKE @Like " +
+                "       OR I.ItemNumber LIKE @Like OR K.LockerCode LIKE @Like) " +
                 "ORDER BY I.ItemNumber DESC",
                 new SqlParameter("@Top", top),
                 new SqlParameter("@Status", status),
-                new SqlParameter("@Search", search));
+                new SqlParameter("@Search", search),
+                new SqlParameter("@Like", DbHelper.LikePattern(search)));
         }
 
         public static DataRow GetItemDetail(string itemNumber)
@@ -43,7 +44,7 @@ namespace iFOUND.Data
             return DbHelper.GetFirstRow(
                 "SELECT I.ItemID, I.ItemNumber, I.ItemName, C.CategoryName, I.Status, I.DateFound, " +
                 "L.LocationName AS FoundAt, K.LockerCode, K.LockerType, I.DateArchived, R.DateReleased, " +
-                "U.FullName AS LoggedByName " +
+                "ISNULL(I.KeptSince, I.DateFound) AS ClockFrom, U.FullName AS LoggedByName " +
                 "FROM Items I " +
                 "INNER JOIN Categories C ON I.CategoryID = C.CategoryID " +
                 "INNER JOIN Locations L ON I.FoundLocationID = L.LocationID " +

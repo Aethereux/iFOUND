@@ -61,6 +61,11 @@ namespace iFOUND
             LoadActivity();
         }
 
+        public override bool ReloadsByItself
+        {
+            get { return true; }
+        }
+
         public override void RefreshPage()
         {
             LoadActivity();

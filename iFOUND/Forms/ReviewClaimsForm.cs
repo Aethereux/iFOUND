@@ -452,6 +452,7 @@ namespace iFOUND
                 MessageBox.Show(this, "Claim approved. " + claim["ClaimantName"].ToString() + "’s claim ticket is " + ticket + ".",
                     "iFOUND", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadQueue(null);
+                UpdateRailBadges();
             }
             catch (InvalidInputException ex)
             {
@@ -482,6 +483,7 @@ namespace iFOUND
                     if (!string.IsNullOrEmpty(dialog.Note))
                         ClaimRepository.AddMessage(claimID, Session.CurrentUser.UserID, dialog.Note);
                     LoadQueue(null);
+                    UpdateRailBadges();
                 }
                 catch (SqlException ex)
                 {
@@ -513,6 +515,7 @@ namespace iFOUND
                 MessageBox.Show(this, "Your message was sent to " + claim["ClaimantName"].ToString() + ".",
                     "iFOUND", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadQueue(selectedNumber);
+                UpdateRailBadges();
             }
             catch (InvalidInputException ex)
             {

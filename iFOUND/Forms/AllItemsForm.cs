@@ -22,6 +22,7 @@ namespace iFOUND
         private string selectedNumber = null;
         private DataRow item = null;
         private string claimNumber = null;
+        private string reportNumber = null;
         private bool loading = false;
 
         // Used while the list is printed; one page can only hold part of it
@@ -36,7 +37,13 @@ namespace iFOUND
             pnlItemsClip.MouseWheel += new MouseEventHandler(pnlItemsClip_MouseWheel);
         }
 
-        // data = an item number like LF-0142 to open that item
+        // GoTo("AllItems", AllItemsForm.StatusFilter("Returned")) opens the list on one status chip
+        public static string StatusFilter(string itemStatus)
+        {
+            return "status:" + itemStatus;
+        }
+
+        // data = an item number like LF-0142 to open that item, or a StatusFilter
         public override void OnPageShown(object data)
         {
             if (IsDesignMode)
@@ -44,21 +51,47 @@ namespace iFOUND
 
             ShowFooterFor(Session.IsAdmin);
 
+            string selectNumber = data as string;
+            string startStatus = "";
+            if (selectNumber != null && selectNumber.StartsWith("status:"))
+            {
+                startStatus = selectNumber.Substring(7);
+                selectNumber = null;
+            }
+
             loading = true;
-            status = "";
+            status = startStatus;
             shown = PageSize;
             txtBoxSearch.Text = "";
-            chipAll.Selected = true;
+            ChipFor(startStatus).Selected = true;
             loading = false;
 
             try
             {
-                LoadList(data as string);
+                LoadList(selectNumber);
             }
             catch (SqlException ex)
             {
                 ShowError(ex.Message);
             }
+        }
+
+        private Chip ChipFor(string itemStatus)
+        {
+            switch (itemStatus)
+            {
+                case "InOffice": return chipInOffice;
+                case "UnderReview": return chipUnderReview;
+                case "ReadyPickup": return chipReadyPickup;
+                case "Returned": return chipReturned;
+                case "Archived": return chipArchived;
+                default: return chipAll;
+            }
+        }
+
+        public override bool ReloadsByItself
+        {
+            get { return true; }
         }
 
         public override void RefreshPage()
@@ -186,9 +219,44 @@ namespace iFOUND
             btnShowMore.Visible = items.Rows.Count < total;
             btnShowMore.Top = y + 16;
             emptyItems.Visible = items.Rows.Count == 0;
+            if (emptyItems.Visible)
+                ExplainEmptyList();
             pnlItems.Height = Math.Max(pnlItemsClip.Height, btnShowMore.Visible ? btnShowMore.Bottom + 16 : y);
             ScrollList(0);
             pnlItems.ResumeLayout();
+        }
+
+        // A student's found report is not an item until the desk logs it, so a search for it
+        // finds nothing here. Point to the report instead of saying "No items found".
+        private void ExplainEmptyList()
+        {
+            reportNumber = null;
+            string search = txtBoxSearch.Text.Trim();
+            DataRow report = search.Length == 0 ? null : ReportRepository.FindReportNotTurnedIn(search);
+            if (report == null)
+            {
+                emptyItems.Title = "No items found";
+                emptyItems.Message = "Try another word, or pick a different status.";
+                emptyItems.ButtonText = "";
+                return;
+            }
+
+            reportNumber = report["ReportNumber"].ToString();
+            emptyItems.Title = "Not an item yet";
+            emptyItems.Message = report["ReportedByName"].ToString() + " reported finding the " + report["ItemName"].ToString()
+                + " (" + reportNumber + "). It becomes an item once it is turned in and logged into a locker.";
+            emptyItems.ButtonText = "Open the report";
+        }
+
+        private void emptyItems_ButtonClick(object sender, EventArgs e)
+        {
+            if (reportNumber != null)
+                GoTo("StudentReports", reportNumber);
+        }
+
+        private void btnLogItem_Click(object sender, EventArgs e)
+        {
+            GoTo("LogItem");
         }
 
         // "LF-0144 · Locker L-05 · found Nov 28"
@@ -259,9 +327,16 @@ namespace iFOUND
             lblKeptIn.Text = LockerText(item);
             // A tag only makes sense while the item sits in a locker or drawer
             btnPrintTag.Enabled = item["LockerCode"] != DBNull.Value;
+            // An archived item can be brought back with the same button
+            btnArchive.Text = itemStatus == "Archived" ? "Bring back" : "Move to archive";
+            btnArchive.Icon = itemStatus == "Archived" ? FaIcon.BoxOpen : FaIcon.BoxArchive;
+            // Only what the database accepts for this status: an item with a claim or a ticket goes through the claim
+            btnArchive.Enabled = itemStatus == "InOffice" || itemStatus == "Archived";
+            btnGiveBack.Enabled = itemStatus == "InOffice" || itemStatus == "UnderReview";
             lblFoundAt.Text = item["FoundAt"].ToString();
 
-            DateTime found = Convert.ToDateTime(item["DateFound"]);
+            // The archive clock restarts when an item is brought back or its ticket expired
+            DateTime clockFrom = Convert.ToDateTime(item["ClockFrom"]);
             if (itemStatus == "Returned" && item["DateReleased"] != DBNull.Value)
             {
                 lblDaysKey.Text = "Given back on";
@@ -274,7 +349,7 @@ namespace iFOUND
             }
             else
             {
-                int days = (AppClock.Today - found.Date).Days;
+                int days = (AppClock.Today - clockFrom.Date).Days;
                 int limit = LookupRepository.GetSettingInt("ArchiveAfterDays", 60);
                 lblDaysKey.Text = "In the office for";
                 lblDays.Text = days.ToString() + " of " + limit.ToString() + " days";
@@ -454,8 +529,13 @@ namespace iFOUND
         {
             if (item == null)
                 return;
+            if (item["Status"].ToString() == "Archived")
+            {
+                BringBack();
+                return;
+            }
 
-            int days = (AppClock.Today - Convert.ToDateTime(item["DateFound"]).Date).Days;
+            int days = (AppClock.Today - Convert.ToDateTime(item["ClockFrom"]).Date).Days;
             string locker = item["LockerCode"] == DBNull.Value ? "" : item["LockerCode"].ToString();
             using (ArchiveItemDialog dialog = new ArchiveItemDialog(item["ItemNumber"].ToString(), item["ItemName"].ToString(), locker, days))
             {
@@ -472,6 +552,35 @@ namespace iFOUND
                 {
                     ShowError(ex.Message);
                 }
+            }
+        }
+
+        // IDs, cards and keys go back in a locked drawer, the same rule as logging an item
+        private void BringBack()
+        {
+            string category = item["CategoryName"].ToString();
+            string lockerType = category == "IDs and cards" || category == "Keys" ? "Drawer" : "Locker";
+            string itemText = item["ItemName"].ToString() + " (" + item["ItemNumber"].ToString() + ")";
+
+            if (MessageBox.Show(this, "Bring the " + itemText + " back from the archive? It goes back on the list and in the next empty "
+                    + lockerType.ToLower() + ".", "iFOUND", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                string lockerText = ItemRepository.Restore(Convert.ToInt32(item["ItemID"]), Session.CurrentUser.UserID, lockerType);
+                if (lockerText.Length > 0)
+                    MessageBox.Show(this, "The " + itemText + " is back in the office. Put it in " + lockerText + ".",
+                        "iFOUND", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else
+                    MessageBox.Show(this, "The " + itemText + " is back in the office, but every " + lockerType.ToLower()
+                        + " is in use. Choose Edit details to pick one.", "iFOUND", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                LoadList(selectedNumber);
+                UpdateRailBadges();
+            }
+            catch (SqlException ex)
+            {
+                ShowError(ex.Message);
             }
         }
 

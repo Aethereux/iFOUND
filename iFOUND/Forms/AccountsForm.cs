@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
+using System.Text;
 using System.Windows.Forms;
 using iFOUND.Controls;
 using iFOUND.Data;
@@ -15,6 +17,7 @@ namespace iFOUND
         // Cards are shown 50 at a time; "Show more" adds the next 50
         private const int PageSize = 50;
         private const int RowHeight = 59;
+        private const int StudentNumberLength = 11;
 
         private DataTable accounts;
         private int shownCount;
@@ -432,6 +435,11 @@ namespace iFOUND
                     "iFOUND", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ShowAccount(selectedUserID);
             }
+            catch (InvalidInputException ex)
+            {
+                ShowError(ex.Message);
+                RefreshPage();
+            }
             catch (SqlException ex)
             {
                 ShowError("The password could not be reset.\n\n" + ex.Message);
@@ -456,6 +464,11 @@ namespace iFOUND
                 {
                     UserRepository.Reactivate(selectedUserID, Session.CurrentUser.UserID);
                 }
+                RefreshPage();
+            }
+            catch (InvalidInputException ex)
+            {
+                ShowError(ex.Message);
                 RefreshPage();
             }
             catch (SqlException ex)
@@ -487,7 +500,7 @@ namespace iFOUND
             try
             {
                 // IT1811 files and streams: read the class list one line at a time
-                using (StreamReader reader = new StreamReader(dlgOpenClassList.FileName))
+                using (StreamReader reader = new StreamReader(dlgOpenClassList.FileName, ClassListEncoding(dlgOpenClassList.FileName)))
                 {
                     string line;
                     int lineNumber = 0;
@@ -499,13 +512,15 @@ namespace iFOUND
                         if (lineNumber == 1 && line.StartsWith("IDNumber", StringComparison.OrdinalIgnoreCase))
                             continue;
 
-                        string[] parts = line.Split(',');
+                        string[] parts = SplitCsvLine(line);
+                        if (string.Join("", parts).Trim().Length == 0)
+                            continue;
                         if (parts.Length != 5)
                             throw new InvalidInputException("Line " + lineNumber.ToString() + ": expected 5 values " +
                                 "(IDNumber, FullName, CourseOrDept, ContactNumber, Email) but found " + parts.Length.ToString() +
                                 ".\n\nNothing was imported. Fix the file and try again.");
 
-                        rows.Rows.Add(lineNumber, parts[0].Trim(), parts[1].Trim(), parts[2].Trim(),
+                        rows.Rows.Add(lineNumber, StudentNumber(parts[0].Trim()), parts[1].Trim(), parts[2].Trim(),
                             parts[3].Trim(), parts[4].Trim(), UserRepository.NewTemporaryPassword());
                     }
                 }
@@ -544,17 +559,88 @@ namespace iFOUND
 
             try
             {
-                using (StreamWriter writer = new StreamWriter(dlgSavePasswords.FileName))
+                using (StreamWriter writer = new StreamWriter(dlgSavePasswords.FileName, false, new UTF8Encoding(true)))
                 {
                     writer.WriteLine("IDNumber,FullName,TemporaryPassword");
                     foreach (DataRow row in rows.Rows)
-                        writer.WriteLine(row["IDNumber"].ToString() + "," + row["FullName"].ToString() + "," + row["TempPassword"].ToString());
+                        writer.WriteLine(row["IDNumber"].ToString() + "," + CsvField(row["FullName"].ToString()) + "," + row["TempPassword"].ToString());
                 }
             }
             catch (IOException ex)
             {
                 ShowError("The password list could not be saved.\n\n" + ex.Message);
             }
+        }
+
+        // Excel saves either "CSV UTF-8" or plain "CSV" (Windows-1252, ANSI).
+        // Bytes that are not valid UTF-8 mean the plain kind, so ñ is read right in both.
+        private static Encoding ClassListEncoding(string path)
+        {
+            try
+            {
+                new UTF8Encoding(false, true).GetString(File.ReadAllBytes(path));
+                return Encoding.UTF8;
+            }
+            catch (DecoderFallbackException)
+            {
+                return Encoding.GetEncoding(1252);
+            }
+        }
+
+        // Excel turns 02000187654 into the number 2000187654, so a short all-digit ID gets its leading zeros back
+        private static string StudentNumber(string idNumber)
+        {
+            if (idNumber.Length == 0 || idNumber.Length >= StudentNumberLength)
+                return idNumber;
+            foreach (char c in idNumber)
+            {
+                if (!char.IsDigit(c))
+                    return idNumber;
+            }
+            return idNumber.PadLeft(StudentNumberLength, '0');
+        }
+
+        // One CSV line into its values. A value in quotes may hold commas, and "" inside quotes is one quote.
+        private static string[] SplitCsvLine(string line)
+        {
+            List<string> values = new List<string>();
+            StringBuilder value = new StringBuilder();
+            bool inQuotes = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (c == '"')
+                {
+                    if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
+                    {
+                        value.Append('"');
+                        i++;
+                    }
+                    else
+                    {
+                        inQuotes = !inQuotes;
+                    }
+                }
+                else if (c == ',' && !inQuotes)
+                {
+                    values.Add(value.ToString());
+                    value.Length = 0;
+                }
+                else
+                {
+                    value.Append(c);
+                }
+            }
+            values.Add(value.ToString());
+            return values.ToArray();
+        }
+
+        // A name like "Cruz, Ana Marie" is written in quotes so the file still has 3 columns
+        private static string CsvField(string text)
+        {
+            if (text.IndexOf(',') < 0 && text.IndexOf('"') < 0)
+                return text;
+            return "\"" + text.Replace("\"", "\"\"") + "\"";
         }
     }
 }

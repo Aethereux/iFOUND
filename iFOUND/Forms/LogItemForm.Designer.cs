@@ -444,7 +444,7 @@
             this.pnlLocker.CornerRadius = 4;
             this.pnlLocker.Location = new System.Drawing.Point(896, 136);
             this.pnlLocker.Name = "pnlLocker";
-            this.pnlLocker.Size = new System.Drawing.Size(350, 445);
+            this.pnlLocker.Size = new System.Drawing.Size(350, 465);
             this.pnlLocker.TabIndex = 4;
             //
             // lblLockerTitle
@@ -553,7 +553,7 @@
             this.lblSummary.LineSpacing = -1;
             this.lblSummary.Location = new System.Drawing.Point(17, 362);
             this.lblSummary.Name = "lblSummary";
-            this.lblSummary.Size = new System.Drawing.Size(316, 40);
+            this.lblSummary.Size = new System.Drawing.Size(316, 60);
             this.lblSummary.TabIndex = 10;
             this.lblSummary.Text = "Choose a locker for this item.";
             //
@@ -561,7 +561,7 @@
             //
             this.chkPrintTag.Checked = true;
             this.chkPrintTag.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkPrintTag.Location = new System.Drawing.Point(17, 409);
+            this.chkPrintTag.Location = new System.Drawing.Point(17, 429);
             this.chkPrintTag.Name = "chkPrintTag";
             this.chkPrintTag.Size = new System.Drawing.Size(300, 24);
             this.chkPrintTag.TabIndex = 11;

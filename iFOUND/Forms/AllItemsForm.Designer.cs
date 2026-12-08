@@ -28,10 +28,13 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.pnlList = new iFOUND.Controls.ThemedPanel();
             this.lblContext = new iFOUND.Controls.ThemedLabel();
             this.lblTitle = new iFOUND.Controls.ThemedLabel();
             this.btnSavePdf = new iFOUND.Controls.ActionButton();
+            this.btnLogItem = new iFOUND.Controls.ActionButton();
+            this.tipButtons = new System.Windows.Forms.ToolTip(this.components);
             this.txtBoxSearch = new iFOUND.Controls.InputBox();
             this.chipAll = new iFOUND.Controls.Chip();
             this.chipInOffice = new iFOUND.Controls.Chip();
@@ -105,6 +108,7 @@
             this.pnlList.Controls.Add(this.chipAll);
             this.pnlList.Controls.Add(this.txtBoxSearch);
             this.pnlList.Controls.Add(this.btnSavePdf);
+            this.pnlList.Controls.Add(this.btnLogItem);
             this.pnlList.Controls.Add(this.lblTitle);
             this.pnlList.Controls.Add(this.lblContext);
             this.pnlList.Location = new System.Drawing.Point(0, 0);
@@ -140,12 +144,29 @@
             this.btnSavePdf.IconGap = 4;
             this.btnSavePdf.IconSize = 13.5F;
             this.btnSavePdf.Kind = iFOUND.Controls.ButtonKind.Neutral;
-            this.btnSavePdf.Location = new System.Drawing.Point(238, 29);
+            this.btnSavePdf.AccessibleName = "Save list as PDF";
+            this.btnSavePdf.Location = new System.Drawing.Point(344, 29);
             this.btnSavePdf.Name = "btnSavePdf";
-            this.btnSavePdf.Size = new System.Drawing.Size(146, 40);
-            this.btnSavePdf.TabIndex = 2;
-            this.btnSavePdf.Text = "Save list as PDF";
+            this.btnSavePdf.Size = new System.Drawing.Size(40, 40);
+            this.btnSavePdf.TabIndex = 3;
+            this.btnSavePdf.Text = "";
+            this.tipButtons.SetToolTip(this.btnSavePdf, "Save list as PDF");
             this.btnSavePdf.Click += new System.EventHandler(this.btnSavePdf_Click);
+            //
+            // btnLogItem
+            //
+            this.btnLogItem.Font = new System.Drawing.Font("Rubik Medium", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnLogItem.Icon = iFOUND.UI.FaIcon.BoxOpen;
+            this.btnLogItem.IconGap = 6;
+            this.btnLogItem.IconSize = 13.5F;
+            this.btnLogItem.Kind = iFOUND.Controls.ButtonKind.PrimaryOutline;
+            this.btnLogItem.Location = new System.Drawing.Point(184, 29);
+            this.btnLogItem.Name = "btnLogItem";
+            this.btnLogItem.Size = new System.Drawing.Size(152, 40);
+            this.btnLogItem.TabIndex = 2;
+            this.btnLogItem.Text = "Log found item";
+            this.tipButtons.SetToolTip(this.btnLogItem, "Someone turned in an item: add it and choose its locker");
+            this.btnLogItem.Click += new System.EventHandler(this.btnLogItem_Click);
             //
             // txtBoxSearch
             //
@@ -311,6 +332,7 @@
             this.emptyItems.TabIndex = 1;
             this.emptyItems.Title = "No items found";
             this.emptyItems.Visible = false;
+            this.emptyItems.ButtonClick += new System.EventHandler(this.emptyItems_ButtonClick);
             //
             // pnlDetail
             //
@@ -689,6 +711,8 @@
         private iFOUND.Controls.ThemedLabel lblContext;
         private iFOUND.Controls.ThemedLabel lblTitle;
         private iFOUND.Controls.ActionButton btnSavePdf;
+        private iFOUND.Controls.ActionButton btnLogItem;
+        private System.Windows.Forms.ToolTip tipButtons;
         private iFOUND.Controls.InputBox txtBoxSearch;
         private iFOUND.Controls.Chip chipAll;
         private iFOUND.Controls.Chip chipInOffice;

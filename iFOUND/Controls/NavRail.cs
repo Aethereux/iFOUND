@@ -120,9 +120,10 @@ namespace iFOUND.Controls
                 AddItem("AdminHome", "Home", FaIcon.House);
                 AddItem("ReviewClaims", "Claims", FaIcon.UserCheck);
                 AddItem("AllItems", "Items", FaIcon.BoxesStacked);
+                AddItem("StudentReports", "Reports", FaIcon.FileLines);
                 AddItem("Accounts", "Accounts", FaIcon.Users);
                 AddItem("ActivityLog", "Activity", FaIcon.ClockRotateLeft);
-                AddItem("Reports", "Reports", FaIcon.ChartColumn);
+                AddItem("Statistics", "Statistics", FaIcon.ChartColumn);
                 AddItem("Settings", "Settings", FaIcon.Gear);
             }
             else if (role == RailRole.Faculty)
@@ -132,6 +133,7 @@ namespace iFOUND.Controls
                 AddItem("GiveBack", "Give back", FaIcon.HandHoldingHeart);
                 AddItem("ReviewClaims", "Claims", FaIcon.UserCheck);
                 AddItem("AllItems", "Items", FaIcon.BoxesStacked);
+                AddItem("StudentReports", "Reports", FaIcon.FileLines);
                 AddItem("ActivityLog", "My activity", FaIcon.ClockRotateLeft);
             }
             else

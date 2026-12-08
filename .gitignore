@@ -9,3 +9,7 @@ obj/
 Database/Backup_*/
 
 # NOTE: LostAndFound/LostAndFoundDB.mdf and _log.ldf ARE part of the project - keep them
+
+# Automated tests stay on this machine only
+iFOUND.Tests/
+TestResults/

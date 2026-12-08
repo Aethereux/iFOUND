@@ -23,6 +23,11 @@ namespace iFOUND
             LoadDesk();
         }
 
+        public override bool ReloadsByItself
+        {
+            get { return true; }
+        }
+
         public override void RefreshPage()
         {
             LoadDesk();
@@ -201,6 +206,12 @@ namespace iFOUND
         private void pnlCountClaims_Click(object sender, EventArgs e)
         {
             GoTo("ReviewClaims");
+        }
+
+        // The list here shows the oldest three; the count opens all of them
+        private void pnlCountReports_Click(object sender, EventArgs e)
+        {
+            GoTo("StudentReports", MyReportsForm.NotTurnedInFilter);
         }
 
         private void btnMyActivity_Click(object sender, EventArgs e)

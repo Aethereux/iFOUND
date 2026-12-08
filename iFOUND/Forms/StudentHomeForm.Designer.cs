@@ -40,6 +40,11 @@ namespace iFOUND
             this.lblMatch = new iFOUND.Controls.MarkupLabel();
             this.lnkMatch = new iFOUND.Controls.ThemedLabel();
             this.icoMatchArrow = new iFOUND.Controls.IconBox();
+            this.pnlReport = new iFOUND.Controls.ThemedPanel();
+            this.icoReport = new iFOUND.Controls.IconBox();
+            this.lblReport = new iFOUND.Controls.MarkupLabel();
+            this.lnkReport = new iFOUND.Controls.ThemedLabel();
+            this.icoReportArrow = new iFOUND.Controls.IconBox();
             this.pnlBody = new iFOUND.Controls.ThemedPanel();
             this.pnlLostTile = new iFOUND.Controls.ThemedPanel();
             this.icoLost = new iFOUND.Controls.IconBox();
@@ -63,6 +68,7 @@ namespace iFOUND
             this.emptyItems = new iFOUND.Controls.EmptyState();
             this.pnlTicket.SuspendLayout();
             this.pnlMatch.SuspendLayout();
+            this.pnlReport.SuspendLayout();
             this.pnlBody.SuspendLayout();
             this.pnlLostTile.SuspendLayout();
             this.pnlFoundTile.SuspendLayout();
@@ -201,6 +207,62 @@ namespace iFOUND
             this.icoMatchArrow.Size = new System.Drawing.Size(12, 39);
             this.icoMatchArrow.TabIndex = 3;
             this.icoMatchArrow.Click += new System.EventHandler(this.lnkMatch_Click);
+            //
+            // pnlReport
+            //
+            this.pnlReport.BorderRole = iFOUND.UI.ColorRole.Line;
+            this.pnlReport.Controls.Add(this.icoReport);
+            this.pnlReport.Controls.Add(this.lblReport);
+            this.pnlReport.Controls.Add(this.lnkReport);
+            this.pnlReport.Controls.Add(this.icoReportArrow);
+            this.pnlReport.CornerRadius = 4;
+            this.pnlReport.Location = new System.Drawing.Point(24, 179);
+            this.pnlReport.Name = "pnlReport";
+            this.pnlReport.Size = new System.Drawing.Size(1222, 41);
+            this.pnlReport.TabIndex = 4;
+            //
+            // icoReport
+            //
+            this.icoReport.ForeRole = iFOUND.UI.ColorRole.Link;
+            this.icoReport.Icon = iFOUND.UI.FaIcon.FileLines;
+            this.icoReport.IconSize = 17F;
+            this.icoReport.Location = new System.Drawing.Point(15, 4);
+            this.icoReport.Name = "icoReport";
+            this.icoReport.Size = new System.Drawing.Size(18, 35);
+            this.icoReport.TabIndex = 0;
+            //
+            // lblReport
+            //
+            this.lblReport.Location = new System.Drawing.Point(45, 10);
+            this.lblReport.Name = "lblReport";
+            this.lblReport.Size = new System.Drawing.Size(1050, 19);
+            this.lblReport.TabIndex = 1;
+            this.lblReport.Text = "**Bring the pink pencil case to the Lost & Found Office.** The office logs it into a locker when you hand it in (RP-2026-0020).";
+            //
+            // lnkReport
+            //
+            this.lnkReport.AutoSize = true;
+            this.lnkReport.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lnkReport.Font = new System.Drawing.Font("Rubik SemiBold", 14F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Pixel);
+            this.lnkReport.ForeRole = iFOUND.UI.ColorRole.Link;
+            this.lnkReport.Location = new System.Drawing.Point(1108, 11);
+            this.lnkReport.Name = "lnkReport";
+            this.lnkReport.Size = new System.Drawing.Size(80, 18);
+            this.lnkReport.TabIndex = 2;
+            this.lnkReport.Text = "My reports";
+            this.lnkReport.Click += new System.EventHandler(this.lnkReport_Click);
+            //
+            // icoReportArrow
+            //
+            this.icoReportArrow.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.icoReportArrow.ForeRole = iFOUND.UI.ColorRole.Link;
+            this.icoReportArrow.Icon = iFOUND.UI.FaIcon.ArrowRight;
+            this.icoReportArrow.IconSize = 14F;
+            this.icoReportArrow.Location = new System.Drawing.Point(1197, 1);
+            this.icoReportArrow.Name = "icoReportArrow";
+            this.icoReportArrow.Size = new System.Drawing.Size(12, 39);
+            this.icoReportArrow.TabIndex = 3;
+            this.icoReportArrow.Click += new System.EventHandler(this.lnkReport_Click);
             //
             // pnlBody
             //
@@ -467,11 +529,15 @@ namespace iFOUND
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.pnlTicket);
             this.Controls.Add(this.pnlMatch);
+            this.Controls.Add(this.pnlReport);
             this.Controls.Add(this.pnlBody);
             this.Name = "StudentHomeForm";
             this.Text = "Home";
             this.pnlTicket.ResumeLayout(false);
             this.pnlMatch.ResumeLayout(false);
+            this.pnlMatch.PerformLayout();
+            this.pnlReport.ResumeLayout(false);
+            this.pnlReport.PerformLayout();
             this.pnlBody.ResumeLayout(false);
             this.pnlBody.PerformLayout();
             this.pnlLostTile.ResumeLayout(false);
@@ -498,6 +564,11 @@ namespace iFOUND
         private iFOUND.Controls.MarkupLabel lblMatch;
         private iFOUND.Controls.ThemedLabel lnkMatch;
         private iFOUND.Controls.IconBox icoMatchArrow;
+        private iFOUND.Controls.ThemedPanel pnlReport;
+        private iFOUND.Controls.IconBox icoReport;
+        private iFOUND.Controls.MarkupLabel lblReport;
+        private iFOUND.Controls.ThemedLabel lnkReport;
+        private iFOUND.Controls.IconBox icoReportArrow;
         private iFOUND.Controls.ThemedPanel pnlBody;
         private iFOUND.Controls.ThemedPanel pnlLostTile;
         private iFOUND.Controls.IconBox icoLost;

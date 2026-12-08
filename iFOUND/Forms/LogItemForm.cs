@@ -34,6 +34,12 @@ namespace iFOUND
             InitializeComponent();
         }
 
+        // The admin rail has no "Log item" button; the page is opened from Items
+        public override string RailKey
+        {
+            get { return Session.IsAdmin ? "AllItems" : null; }
+        }
+
         public override void OnPageShown(object data)
         {
             if (IsDesignMode)
@@ -230,8 +236,11 @@ namespace iFOUND
             string number = nextItemNumber.Length > 0 ? " Its item number will be **" + nextItemNumber + "**." : "";
             if (chosenTile == null)
                 lblSummary.Text = "Choose a locker for this item." + number;
-            else
+            else if (lockerPickedByHand)
                 lblSummary.Text = "This item goes in **" + LockerText(chosenTile) + "**." + number;
+            else
+                lblSummary.Text = "iFOUND picked **" + LockerText(chosenTile) + "**, the next empty one. Click another locker to change it."
+                    + number + " Put the item there after saving.";
         }
 
         private void ShowPhoto(byte[] data, string hint)
@@ -415,7 +424,8 @@ namespace iFOUND
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
-            GoTo("DeskHome");
+            // Admins open this page from All items or Reports, so they go back there
+            GoTo(Session.IsAdmin ? "Back" : "DeskHome");
         }
     }
 }

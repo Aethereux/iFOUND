@@ -81,6 +81,13 @@ namespace iFOUND.Data
             }
         }
 
+        // A LIKE pattern for "contains". % _ and [ typed by the user are searched as plain characters.
+        public static string LikePattern(string text)
+        {
+            string escaped = text.Trim().Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
+            return "%" + escaped + "%";
+        }
+
         public static SqlParameter Output(string name, SqlDbType type, int size)
         {
             SqlParameter parameter = new SqlParameter(name, type, size);

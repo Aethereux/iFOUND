@@ -1,5 +1,5 @@
 /* =========================================================
-   iFOUND - 03 Views and Stored Procedures (v2)
+   iFOUND - 03 Views and Stored Procedures
    Role checks for admin-only actions are done in C#.
    Every procedure runs in one transaction and writes ActivityLog.
    ========================================================= */
@@ -51,19 +51,20 @@ SELECT
      WHERE Status IN ('Pending', 'MoreProof'))                AS WaitingClaims;
 GO
 
--- Items that reach the archive limit within the next 7 days (or already passed it)
+-- Items that reach the archive limit within the next 7 days (or already passed it).
+-- The clock counts from KeptSince when the item was restored or came back from an expired ticket.
 CREATE VIEW vw_ItemsNearArchive
 AS
 SELECT I.ItemID, I.ItemNumber, I.ItemName, I.DateFound, K.LockerCode,
-       DATEDIFF(DAY, I.DateFound, GETDATE()) AS DaysInOffice,
-       DATEADD(DAY, S.ArchiveAfterDays, CAST(I.DateFound AS DATE)) AS ArchiveDate
+       DATEDIFF(DAY, ISNULL(I.KeptSince, I.DateFound), GETDATE()) AS DaysInOffice,
+       DATEADD(DAY, S.ArchiveAfterDays, CAST(ISNULL(I.KeptSince, I.DateFound) AS DATE)) AS ArchiveDate
 FROM Items I
 LEFT JOIN Lockers K ON I.LockerID = K.LockerID
 CROSS JOIN (SELECT CAST(SettingValue AS INT) AS ArchiveAfterDays
             FROM Settings
             WHERE SettingKey = 'ArchiveAfterDays') S
 WHERE I.Status = 'InOffice'
-  AND DATEDIFF(DAY, I.DateFound, GETDATE()) >= S.ArchiveAfterDays - 7;
+  AND DATEDIFF(DAY, ISNULL(I.KeptSince, I.DateFound), GETDATE()) >= S.ArchiveAfterDays - 7;
 GO
 
 CREATE PROCEDURE usp_LogItem
@@ -106,6 +107,8 @@ BEGIN
 
             IF @v_ReportType IS NULL OR @v_ReportType <> 'Found'
                 THROW 50003, 'That found report does not exist.', 1;
+            IF @v_ReportStatus = 'Cancelled'
+                THROW 50005, 'The student cancelled this found report.', 1;
             IF @v_ReportStatus <> 'NotTurnedIn'
                 THROW 50004, 'This found report was already turned in.', 1;
 
@@ -120,14 +123,32 @@ BEGIN
 
         INSERT INTO Items (ItemNumber, ItemName, CategoryID, FoundLocationID, DateFound, PublicDescription,
                            HiddenDetails, SerialNumber, LockerID, Status, TurnedInBy, TurnedInByIDNumber,
-                           TurnedInByUserID, LoggedBy)
+                           TurnedInByUserID, LoggedBy, KeptSince)
         VALUES (@ItemNumber, @ItemName, @CategoryID, @FoundLocationID, @DateFound, @PublicDescription,
                 @HiddenDetails, @SerialNumber, @LockerID, 'InOffice', @TurnedInBy, @TurnedInByIDNumber,
-                @TurnedInByUserID, @LoggedBy);
+                @TurnedInByUserID, @LoggedBy,
+                -- logged a day or more after it was found (copied from the paper logbook): the office has only kept it since today
+                CASE WHEN @DateFound < DATEADD(DAY, -1, GETDATE()) THEN GETDATE() END);
         SET @ItemID = SCOPE_IDENTITY();
 
         IF @ReportID IS NOT NULL
             UPDATE Reports SET Status = 'TurnedIn', ItemID = @ItemID WHERE ReportID = @ReportID;
+
+        -- lost reports sent before the item came in: same category and place, lost on or before the day it was found
+        INSERT INTO ReportMatches (ReportID, ItemID)
+        SELECT ReportID, @ItemID
+        FROM Reports
+        WHERE ReportType = 'Lost'
+          AND Status IN ('Open', 'Matched')
+          AND CategoryID = @CategoryID
+          AND LocationID = @FoundLocationID
+          AND CAST(EventDate AS DATE) <= @DateFound
+          AND (@TurnedInByUserID IS NULL OR ReportedBy <> @TurnedInByUserID);
+
+        UPDATE Reports
+        SET Status = 'Matched'
+        WHERE Status = 'Open'
+          AND ReportID IN (SELECT ReportID FROM ReportMatches WHERE ItemID = @ItemID);
 
         SELECT @v_LockerText = CASE LockerType WHEN 'Drawer' THEN N' into Drawer ' ELSE N' into Locker ' END + LockerCode
         FROM Lockers
@@ -144,6 +165,39 @@ BEGIN
             ROLLBACK TRANSACTION;
         THROW;
     END CATCH
+END;
+GO
+
+-- Runs inside the caller's transaction after a claim on @ItemID is declined or the item leaves the office.
+-- A match only stays live while its claim is open or the suggested item is still in the office.
+CREATE PROCEDURE usp_RefreshItemReports
+    @ItemID  INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE M
+    SET MatchStatus = 'NotMine'
+    FROM ReportMatches M
+    WHERE M.ItemID = @ItemID
+      AND M.MatchStatus = 'Claimed'
+      AND EXISTS (SELECT 1 FROM Claims C
+                  WHERE C.ReportID = M.ReportID AND C.ItemID = M.ItemID AND C.Status = 'Declined')
+      AND NOT EXISTS (SELECT 1 FROM Claims C
+                      WHERE C.ReportID = M.ReportID AND C.ItemID = M.ItemID
+                        AND C.Status IN ('Pending', 'MoreProof', 'OnHold', 'Approved', 'Returned'));
+
+    UPDATE R
+    SET Status = 'Open'
+    FROM Reports R
+    WHERE R.ReportType = 'Lost'
+      AND R.Status = 'Matched'
+      AND R.ReportID IN (SELECT ReportID FROM ReportMatches WHERE ItemID = @ItemID)
+      AND NOT EXISTS (SELECT 1 FROM ReportMatches M
+                      INNER JOIN Items I ON M.ItemID = I.ItemID
+                      WHERE M.ReportID = R.ReportID
+                        AND (M.MatchStatus = 'Claimed'
+                             OR (M.MatchStatus = 'Suggested' AND I.Status IN ('InOffice', 'UnderReview'))));
 END;
 GO
 
@@ -397,7 +451,10 @@ BEGIN
            AND NOT EXISTS (SELECT 1 FROM Claims
                            WHERE ItemID = @v_ItemID
                              AND Status IN ('Pending', 'MoreProof', 'OnHold', 'Approved'))
-            UPDATE Items SET Status = 'InOffice' WHERE ItemID = @v_ItemID;
+            UPDATE Items SET Status = 'InOffice', KeptSince = GETDATE() WHERE ItemID = @v_ItemID;
+
+        -- the item was not theirs, so the lost report waits again unless another match is still open
+        EXEC usp_RefreshItemReports @v_ItemID;
 
         INSERT INTO ActivityLog (UserID, Action, RecordType, RecordID, Details)
         VALUES (@ReviewedBy, 'DeclineClaim', 'Claim', @ClaimID,
@@ -545,6 +602,8 @@ BEGIN
         WHERE ItemID = @ItemID AND ClaimID <> @v_ClaimID
           AND Status IN ('Pending', 'MoreProof', 'OnHold');
 
+        EXEC usp_RefreshItemReports @ItemID;
+
         INSERT INTO ActivityLog (UserID, Action, RecordType, RecordID, Details)
         VALUES (@GivenBy, 'GiveBack', 'Release', @v_ReleaseID,
                 LEFT(N'Gave back ' + @v_ItemName + N' (' + @v_ItemNumber + N') to ' + @ReceivedByName
@@ -584,6 +643,8 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
+        IF NOT EXISTS (SELECT 1 FROM Users WHERE UserID = @GivenBy AND Role = 'Admin' AND IsActive = 1)
+            THROW 50069, 'Only admins can give an item back without a claim.', 1;
         IF LTRIM(RTRIM(ISNULL(@OverrideReason, N''))) = N''
             THROW 50060, 'Give a reason for giving this item back without a claim.', 1;
         IF LTRIM(RTRIM(ISNULL(@ReceivedByName, N''))) = N''
@@ -627,6 +688,8 @@ BEGIN
 
         UPDATE Items SET Status = 'Returned', LockerID = NULL WHERE ItemID = @ItemID;
 
+        EXEC usp_RefreshItemReports @ItemID;
+
         INSERT INTO ActivityLog (UserID, Action, RecordType, RecordID, Details, IsOverride)
         VALUES (@GivenBy, 'GiveBackOverride', 'Release', @v_ReleaseID,
                 LEFT(N'Gave back without a claim: ' + @v_ItemName + N' (' + @v_ItemNumber + N') to '
@@ -655,6 +718,9 @@ BEGIN
 
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        IF NOT EXISTS (SELECT 1 FROM Users WHERE UserID = @ArchivedBy AND Role = 'Admin' AND IsActive = 1)
+            THROW 50077, 'Only admins can move items to the archive.', 1;
 
         IF LTRIM(RTRIM(ISNULL(@ArchiveReason, N''))) = N''
             THROW 50070, 'Give a reason for archiving this item.', 1;
@@ -685,10 +751,74 @@ BEGIN
             DateArchived = GETDATE(), LockerID = NULL
         WHERE ItemID = @ItemID;
 
+        EXEC usp_RefreshItemReports @ItemID;
+
         INSERT INTO ActivityLog (UserID, Action, RecordType, RecordID, Details)
         VALUES (@ArchivedBy, 'ArchiveItem', 'Item', @ItemID,
                 LEFT(N'Moved ' + @v_ItemName + N' (' + @v_ItemNumber + N') to the archive: ' + @ArchiveReason
                      + ISNULL(N' - ' + @v_LockerText + N' is free', N''), 500));
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+GO
+
+-- Puts an archived item back in the office, in the first empty locker of @LockerType ('Locker' or 'Drawer').
+-- @LockerText is NULL when every one of them is in use; staff then pick one with Edit details.
+CREATE PROCEDURE usp_RestoreItem
+    @ItemID      INT,
+    @RestoredBy  INT,
+    @LockerType  VARCHAR(10),
+    @LockerText  NVARCHAR(30) = NULL OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @v_ItemStatus VARCHAR(12), @v_ItemName NVARCHAR(100), @v_ItemNumber VARCHAR(10), @v_LockerID INT;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF NOT EXISTS (SELECT 1 FROM Users WHERE UserID = @RestoredBy AND Role = 'Admin' AND IsActive = 1)
+            THROW 50078, 'Only admins can bring items back from the archive.', 1;
+
+        SELECT @v_ItemStatus = Status, @v_ItemName = ItemName, @v_ItemNumber = ItemNumber
+        FROM Items WITH (UPDLOCK)
+        WHERE ItemID = @ItemID;
+
+        IF @v_ItemStatus IS NULL
+            THROW 50075, 'This item does not exist.', 1;
+        IF @v_ItemStatus <> 'Archived'
+            THROW 50076, 'This item is not in the archive.', 1;
+
+        SELECT TOP 1 @v_LockerID = K.LockerID,
+               @LockerText = CASE K.LockerType WHEN 'Drawer' THEN N'Drawer ' ELSE N'Locker ' END + K.LockerCode
+        FROM Lockers K WITH (UPDLOCK)
+        WHERE K.LockerType = @LockerType
+          AND K.IsActive = 1
+          AND NOT EXISTS (SELECT 1 FROM Items I
+                          WHERE I.LockerID = K.LockerID AND I.Status IN ('InOffice', 'UnderReview', 'ReadyPickup'))
+        ORDER BY K.LockerCode;
+
+        UPDATE Items
+        SET Status = 'InOffice', ArchivedBy = NULL, ArchiveReason = NULL, DateArchived = NULL, LockerID = @v_LockerID,
+            KeptSince = GETDATE()
+        WHERE ItemID = @ItemID;
+
+        -- lost reports that were still waiting on this item get their match back
+        UPDATE Reports SET Status = 'Matched'
+        WHERE ReportType = 'Lost' AND Status = 'Open'
+          AND ReportID IN (SELECT ReportID FROM ReportMatches WHERE ItemID = @ItemID AND MatchStatus = 'Suggested');
+
+        INSERT INTO ActivityLog (UserID, Action, RecordType, RecordID, Details)
+        VALUES (@RestoredBy, 'RestoreItem', 'Item', @ItemID,
+                LEFT(N'Brought ' + @v_ItemName + N' (' + @v_ItemNumber + N') back from the archive'
+                     + ISNULL(N' into ' + @LockerText, N''), 500));
 
         COMMIT TRANSACTION;
     END TRY
@@ -708,6 +838,8 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @v_Expired TABLE (TicketID INT, ClaimID INT, ItemID INT);
+    DECLARE @v_Archived TABLE (ItemID INT);
+    DECLARE @v_ArchiveDays INT, @v_Reason NVARCHAR(200), @v_ItemID INT;
 
     BEGIN TRY
         BEGIN TRANSACTION;
@@ -728,6 +860,13 @@ BEGIN
             UPDATE Claims SET Status = 'Expired'
             WHERE ClaimID IN (SELECT ClaimID FROM @v_Expired) AND Status = 'Approved';
 
+            -- the student never picked it up, so the item is only a suggestion for their lost report again
+            UPDATE M
+            SET MatchStatus = 'Suggested'
+            FROM ReportMatches M
+            INNER JOIN Claims C ON M.ReportID = C.ReportID AND M.ItemID = C.ItemID
+            WHERE C.ClaimID IN (SELECT ClaimID FROM @v_Expired) AND M.MatchStatus = 'Claimed';
+
             -- UserID NULL = done by the system
             INSERT INTO ActivityLog (UserID, Action, RecordType, RecordID, Details)
             SELECT NULL, 'ExpireTicket', 'Claim', E.ClaimID,
@@ -742,15 +881,54 @@ BEGIN
             INNER JOIN Users U ON C.ClaimantID = U.UserID
             INNER JOIN Items I ON E.ItemID = I.ItemID;
 
-            -- the item status must be decided before the on-hold claims are reopened
+            -- the item status must be decided before the on-hold claims are reopened.
+            -- Back in the office, its archive clock starts again.
             UPDATE Items
             SET Status = CASE WHEN EXISTS (SELECT 1 FROM Claims H
                                            WHERE H.ItemID = Items.ItemID AND H.Status = 'OnHold')
-                              THEN 'UnderReview' ELSE 'InOffice' END
+                              THEN 'UnderReview' ELSE 'InOffice' END,
+                KeptSince = GETDATE()
             WHERE ItemID IN (SELECT ItemID FROM @v_Expired) AND Status = 'ReadyPickup';
 
             UPDATE Claims SET Status = 'Pending'
             WHERE Status = 'OnHold' AND ItemID IN (SELECT ItemID FROM @v_Expired);
+        END
+
+        -- unclaimed items that reached the archive limit go to the archive and free their locker
+        SELECT @v_ArchiveDays = CAST(SettingValue AS INT) FROM Settings WHERE SettingKey = 'ArchiveAfterDays';
+
+        INSERT INTO @v_Archived (ItemID)
+        SELECT I.ItemID
+        FROM Items I WITH (UPDLOCK)
+        WHERE I.Status = 'InOffice'
+          AND DATEDIFF(DAY, ISNULL(I.KeptSince, I.DateFound), GETDATE()) >= @v_ArchiveDays
+          AND NOT EXISTS (SELECT 1 FROM Claims C
+                          WHERE C.ItemID = I.ItemID AND C.Status IN ('Pending', 'MoreProof', 'OnHold', 'Approved'));
+
+        IF @@ROWCOUNT > 0
+        BEGIN
+            SET @v_Reason = N'Not claimed after ' + CAST(@v_ArchiveDays AS NVARCHAR(10)) + N' days';
+
+            INSERT INTO ActivityLog (UserID, Action, RecordType, RecordID, Details)
+            SELECT NULL, 'ArchiveItem', 'Item', I.ItemID,
+                   LEFT(N'Moved ' + I.ItemName + N' (' + I.ItemNumber + N') to the archive: ' + @v_Reason
+                        + ISNULL(N' - ' + CASE K.LockerType WHEN 'Drawer' THEN N'Drawer ' ELSE N'Locker ' END
+                                 + K.LockerCode + N' is free', N''), 500)
+            FROM @v_Archived A
+            INNER JOIN Items I ON A.ItemID = I.ItemID
+            LEFT JOIN Lockers K ON I.LockerID = K.LockerID;
+
+            UPDATE Items
+            SET Status = 'Archived', ArchivedBy = NULL, ArchiveReason = @v_Reason,
+                DateArchived = GETDATE(), LockerID = NULL
+            WHERE ItemID IN (SELECT ItemID FROM @v_Archived);
+
+            SELECT @v_ItemID = MIN(ItemID) FROM @v_Archived;
+            WHILE @v_ItemID IS NOT NULL
+            BEGIN
+                EXEC usp_RefreshItemReports @v_ItemID;
+                SELECT @v_ItemID = MIN(ItemID) FROM @v_Archived WHERE ItemID > @v_ItemID;
+            END
         END
 
         COMMIT TRANSACTION;
@@ -800,7 +978,8 @@ BEGIN
             UPDATE ClaimTickets SET TicketStatus = 'Expired'
             WHERE TicketStatus = 'Active' AND ClaimID IN (SELECT ClaimID FROM @v_Withdrawn);
 
-            -- an approved claim was withdrawn, so the claims waiting behind it get reviewed again
+            -- an approved claim was withdrawn, so the claims waiting behind it get reviewed again.
+            -- Back to waiting, the item starts its archive clock again, the same as after an expiry.
             UPDATE Claims SET Status = 'Pending'
             WHERE Status = 'OnHold'
               AND ItemID IN (SELECT ItemID FROM @v_Withdrawn WHERE OldStatus = 'Approved');
@@ -808,7 +987,8 @@ BEGIN
             UPDATE Items
             SET Status = CASE WHEN EXISTS (SELECT 1 FROM Claims H
                                            WHERE H.ItemID = Items.ItemID AND H.Status IN ('Pending', 'MoreProof'))
-                              THEN 'UnderReview' ELSE 'InOffice' END
+                              THEN 'UnderReview' ELSE 'InOffice' END,
+                KeptSince = GETDATE()
             WHERE ItemID IN (SELECT ItemID FROM @v_Withdrawn)
               AND Status IN ('UnderReview', 'ReadyPickup')
               AND NOT EXISTS (SELECT 1 FROM Claims A WHERE A.ItemID = Items.ItemID AND A.Status = 'Approved');

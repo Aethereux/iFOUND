@@ -101,7 +101,7 @@
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(94, 29);
             this.lblTitle.TabIndex = 1;
-            this.lblTitle.Text = "Reports";
+            this.lblTitle.Text = "Statistics";
             //
             // lblPeriod
             //
@@ -559,7 +559,7 @@
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.lblContext);
             this.Name = "ReportsForm";
-            this.Text = "Reports";
+            this.Text = "Statistics";
             this.pnlLogged.ResumeLayout(false);
             this.pnlLogged.PerformLayout();
             this.pnlReturned.ResumeLayout(false);

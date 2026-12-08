@@ -99,7 +99,6 @@ namespace iFOUND
             //
             // pnlSearch
             //
-            this.pnlSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlSearch.BackRole = iFOUND.UI.ColorRole.InputBg;
             this.pnlSearch.BorderRole = iFOUND.UI.ColorRole.Ctl;
             this.pnlSearch.BorderWidth = 1.5F;
@@ -490,9 +489,9 @@ namespace iFOUND
             this.lblTodaySub.ForeRole = iFOUND.UI.ColorRole.Ink2;
             this.lblTodaySub.Location = new System.Drawing.Point(17, 33);
             this.lblTodaySub.Name = "lblTodaySub";
-            this.lblTodaySub.Size = new System.Drawing.Size(67, 18);
+            this.lblTodaySub.Size = new System.Drawing.Size(282, 18);
             this.lblTodaySub.TabIndex = 1;
-            this.lblTodaySub.Text = "Latest first";
+            this.lblTodaySub.Text = "Everything done in iFOUND today, latest first";
             //
             // btnFullLog
             //

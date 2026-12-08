@@ -33,7 +33,7 @@ namespace iFOUND.Data
                 "ORDER BY LastSignIn DESC, DateCreated DESC, FullName",
                 new SqlParameter("@Filter", filter),
                 new SqlParameter("@Search", search),
-                new SqlParameter("@Like", "%" + search + "%"));
+                new SqlParameter("@Like", DbHelper.LikePattern(search)));
         }
 
         public static DataRow GetAccount(int userID)
@@ -121,7 +121,7 @@ namespace iFOUND.Data
                 {
                     tran.Rollback();
                     if (ex.Number == 2627 || ex.Number == 2601)
-                        throw new InvalidInputException("The number " + idNumber + " already has an account.");
+                        throw new InvalidInputException(DuplicateMessage(ex, idNumber));
                     throw;
                 }
             }
@@ -166,7 +166,10 @@ namespace iFOUND.Data
                     tran.Rollback();
                     string reason = ex.Message;
                     if (ex.Number == 2627 || ex.Number == 2601)
-                        reason = "the number " + idNumber + " already has an account.";
+                    {
+                        reason = DuplicateMessage(ex, idNumber);
+                        reason = reason.Substring(0, 1).ToLower() + reason.Substring(1);
+                    }
                     throw new InvalidInputException("Line " + lineNumber.ToString() + ": " + reason + "\n\nNothing was imported. Fix the file and try again.");
                 }
             }
@@ -205,7 +208,7 @@ namespace iFOUND.Data
                 {
                     tran.Rollback();
                     if (ex.Number == 2627 || ex.Number == 2601)
-                        throw new InvalidInputException("The number " + idNumber + " already has an account.");
+                        throw new InvalidInputException(DuplicateMessage(ex, idNumber));
                     throw;
                 }
             }
@@ -226,16 +229,18 @@ namespace iFOUND.Data
                     SqlCommand cmd = new SqlCommand(
                         "UPDATE Users SET PasswordHash = @Hash, PasswordSalt = @Salt, MustChangePassword = 1, " +
                         "PasswordChangedOn = NULL, FailedSignIns = 0, LockedUntil = NULL WHERE UserID = @UserID; " +
-                        "SELECT FullName + ' (' + IDNumber + ')' FROM Users WHERE UserID = @UserID", conn, tran);
+                        "IF @@ROWCOUNT = 1 SELECT FullName + ' (' + IDNumber + ')' FROM Users WHERE UserID = @UserID", conn, tran);
                     cmd.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = hash;
                     cmd.Parameters.Add("@Salt", SqlDbType.VarBinary, 16).Value = salt;
                     cmd.Parameters.AddWithValue("@UserID", userID);
                     string who = Convert.ToString(cmd.ExecuteScalar());
+                    if (who.Length == 0)
+                        throw new InvalidInputException("This account no longer exists.");
 
                     LogAccountAction(conn, tran, resetBy, "ResetPassword", userID, "Reset the password of " + who);
                     tran.Commit();
                 }
-                catch (SqlException)
+                catch
                 {
                     tran.Rollback();
                     throw;
@@ -252,15 +257,22 @@ namespace iFOUND.Data
                 try
                 {
                     SqlCommand cmd = new SqlCommand(
-                        "UPDATE Users SET IsActive = 1, FailedSignIns = 0, LockedUntil = NULL WHERE UserID = @UserID; " +
-                        "SELECT FullName + ' (' + IDNumber + ')' FROM Users WHERE UserID = @UserID", conn, tran);
+                        "UPDATE Users SET IsActive = 1, FailedSignIns = 0, LockedUntil = NULL WHERE UserID = @UserID AND IsActive = 0; " +
+                        "IF @@ROWCOUNT = 1 SELECT FullName + ' (' + IDNumber + ')' FROM Users WHERE UserID = @UserID " +
+                        "ELSE SELECT CASE WHEN EXISTS (SELECT 1 FROM Users WHERE UserID = @UserID) THEN '' END", conn, tran);
                     cmd.Parameters.AddWithValue("@UserID", userID);
-                    string who = Convert.ToString(cmd.ExecuteScalar());
+                    object result = cmd.ExecuteScalar();
+                    // NULL = no such user, empty = the account was already on
+                    if (result == DBNull.Value)
+                        throw new InvalidInputException("This account no longer exists.");
+                    string who = Convert.ToString(result);
+                    if (who.Length == 0)
+                        throw new InvalidInputException("This account is already turned on.");
 
                     LogAccountAction(conn, tran, reactivatedBy, "ReactivateUser", userID, "Turned the account of " + who + " back on");
                     tran.Commit();
                 }
-                catch (SqlException)
+                catch
                 {
                     tran.Rollback();
                     throw;
@@ -300,6 +312,14 @@ namespace iFOUND.Data
             cmd.Parameters.AddWithValue("@RecordID", recordID == 0 ? (object)DBNull.Value : recordID);
             cmd.Parameters.AddWithValue("@Details", details);
             cmd.ExecuteNonQuery();
+        }
+
+        // Users has two unique keys, so the error names the one that was repeated
+        private static string DuplicateMessage(SqlException ex, string idNumber)
+        {
+            if (ex.Message.Contains("ux_Users_Email"))
+                return "Another account already uses that email.";
+            return "The number " + idNumber + " already has an account.";
         }
 
         private static object EmptyToNull(string value)

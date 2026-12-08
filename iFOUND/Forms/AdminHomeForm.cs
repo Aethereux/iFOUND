@@ -28,6 +28,11 @@ namespace iFOUND
             LoadPage();
         }
 
+        public override bool ReloadsByItself
+        {
+            get { return true; }
+        }
+
         private void LoadPage()
         {
             if (IsDesignMode)
@@ -214,11 +219,42 @@ namespace iFOUND
                     sentence = who + " edited the details of " + itemName + ".";
                     details = itemNumber;
                     break;
+                case "ReportLost":
+                case "ReportFound":
+                    sentence = who + (log["Action"].ToString() == "ReportLost" ? " reported losing " : " reported finding ")
+                        + log["ReportItemName"].ToString() + ".";
+                    details = log["ReportNumber"].ToString() + " · " + ReportStatusWords(log["ReportType"].ToString(), log["ReportStatus"].ToString());
+                    break;
+                case "ExpireTicket":
+                    sentence = log["Details"].ToString() + ".";
+                    details = "";
+                    break;
                 default:
-                    sentence = who + ": " + log["Details"].ToString();
-                    details = itemNumber;
+                    // The other actions already save a sentence like "Reset the password of Ana Lopez"
+                    sentence = who + " " + LowerFirst(log["Details"].ToString()) + ".";
+                    details = log["ReportNumber"] != DBNull.Value ? log["ReportNumber"].ToString() : itemNumber;
                     break;
             }
+        }
+
+        private static string ReportStatusWords(string reportType, string status)
+        {
+            switch (status)
+            {
+                case "NotTurnedIn": return "not yet turned in";
+                case "TurnedIn": return "turned in";
+                case "Matched": return "possible match";
+                case "Resolved": return "given back";
+                case "Cancelled": return "cancelled";
+                default: return reportType == "Lost" ? "still looking" : status;
+            }
+        }
+
+        private static string LowerFirst(string text)
+        {
+            if (text.Length < 2 || Char.IsUpper(text[1]))
+                return text;
+            return Char.ToLower(text[0]) + text.Substring(1);
         }
 
         private static string ClaimStatusWords(string status)
@@ -248,7 +284,16 @@ namespace iFOUND
                 case "DeclineClaim": return FaIcon.CircleXmark;
                 case "AskMoreProof": return FaIcon.Comment;
                 case "ArchiveItem": return FaIcon.BoxArchive;
+                case "RestoreItem": return FaIcon.BoxOpen;
                 case "EditItem": return FaIcon.PenToSquare;
+                case "EditReport": return FaIcon.PenToSquare;
+                case "ReportLost": return FaIcon.MagnifyingGlass;
+                case "ReportFound": return FaIcon.HandHolding;
+                case "CancelReport": return FaIcon.Ban;
+                case "CreateAccount":
+                case "CreateAccounts": return FaIcon.UserPlus;
+                case "DeactivateUser": return FaIcon.UserSlash;
+                case "ChangeSetting": return FaIcon.Gear;
                 default: return FaIcon.ClockRotateLeft;
             }
         }
@@ -365,24 +410,25 @@ namespace iFOUND
             GoTo("Accounts", "create");
         }
 
+        // Each count opens the list of exactly those items or reports
         private void statInOffice_Click(object sender, EventArgs e)
         {
-            GoTo("AllItems");
+            GoTo("AllItems", AllItemsForm.StatusFilter("InOffice"));
         }
 
         private void statReady_Click(object sender, EventArgs e)
         {
-            GoTo("AllItems");
+            GoTo("AllItems", AllItemsForm.StatusFilter("ReadyPickup"));
         }
 
         private void statReturned_Click(object sender, EventArgs e)
         {
-            GoTo("Reports");
+            GoTo("AllItems", AllItemsForm.StatusFilter("Returned"));
         }
 
         private void statNotTurnedIn_Click(object sender, EventArgs e)
         {
-            GoTo("Reports");
+            GoTo("StudentReports", MyReportsForm.NotTurnedInFilter);
         }
 
         private void btnFullLog_Click(object sender, EventArgs e)

@@ -62,6 +62,19 @@ namespace iFOUND.Data
                 new SqlParameter("@ArchiveReason", reason));
         }
 
+        // Brings an archived item back to the office. Returns where it was put ("Locker L-05"),
+        // or "" when every locker of that type is in use.
+        public static string Restore(int itemID, int restoredBy, string lockerType)
+        {
+            SqlParameter lockerText = DbHelper.Output("@LockerText", SqlDbType.NVarChar, 30);
+            DbHelper.ExecuteProcedure("usp_RestoreItem",
+                new SqlParameter("@ItemID", itemID),
+                new SqlParameter("@RestoredBy", restoredBy),
+                new SqlParameter("@LockerType", lockerType),
+                lockerText);
+            return lockerText.Value == DBNull.Value ? "" : lockerText.Value.ToString();
+        }
+
         public static string NextItemNumber()
         {
             object value = DbHelper.ExecuteScalar(

@@ -31,19 +31,25 @@ namespace iFOUND
             LoadReport();
         }
 
+        public override bool ReloadsByItself
+        {
+            get { return true; }
+        }
+
         public override void RefreshPage()
         {
             LoadReport();
         }
 
-        // Start of the chosen period. The school year starts in August.
+        // Start of the chosen period: the last 7 days are today and the 6 days before it.
+        // The school year starts in August.
         private DateTime GetPeriodStart()
         {
             DateTime today = AppClock.Today;
             if (cboPeriod.SelectedIndex == 0)
-                return today.AddDays(-7);
+                return today.AddDays(-6);
             if (cboPeriod.SelectedIndex == 1)
-                return today.AddDays(-30);
+                return today.AddDays(-29);
             int year = today.Month >= 8 ? today.Year : today.Year - 1;
             return new DateTime(year, 8, 1);
         }
@@ -89,16 +95,17 @@ namespace iFOUND
         {
             int logged = Convert.ToInt32(summary["Logged"]);
             int returned = Convert.ToInt32(summary["Returned"]);
+            int loggedAndReturned = Convert.ToInt32(summary["LoggedAndReturned"]);
 
             lblContext.Text = "For " + GetPeriodText().Replace("in the ", "the ");
             lblLoggedValue.Text = logged.ToString();
             lblReturnedValue.Text = returned.ToString();
 
             if (logged > 0)
-                lblRateValue.Text = Math.Round(returned * 100.0 / logged).ToString() + "%";
+                lblRateValue.Text = Math.Round(loggedAndReturned * 100.0 / logged).ToString() + "%";
             else
                 lblRateValue.Text = "–";
-            lblRateHelper.Text = returned.ToString() + " of " + logged.ToString();
+            lblRateHelper.Text = loggedAndReturned.ToString() + " of " + logged.ToString() + " logged this period";
 
             if (summary["AverageDays"] == DBNull.Value)
                 lblAverageValue.Text = "–";
@@ -186,7 +193,7 @@ namespace iFOUND
 
         private void btnSeeItems_Click(object sender, EventArgs e)
         {
-            GoTo("AllItems");
+            GoTo("AllItems", AllItemsForm.StatusFilter("InOffice"));
         }
 
         private void btnPrint_Click(object sender, EventArgs e)

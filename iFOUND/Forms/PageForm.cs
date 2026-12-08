@@ -47,6 +47,23 @@ namespace iFOUND
         {
         }
 
+        // Pages that only show data say true, so MainForm reloads them when someone else
+        // may have changed the data (back from another window, or every minute).
+        // Pages with a form to fill in stay false so typed text is never wiped.
+        [Browsable(false)]
+        public virtual bool ReloadsByItself
+        {
+            get { return false; }
+        }
+
+        // After a save that changes counts, so the rail badges show the new numbers
+        protected void UpdateRailBadges()
+        {
+            MainForm main = TopLevelControl as MainForm;
+            if (main != null)
+                main.LoadBadgesLater();
+        }
+
         protected void GoTo(string pageKey)
         {
             GoTo(pageKey, null);

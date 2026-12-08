@@ -116,10 +116,10 @@ They are all `partial` parts of the same class, grouped by the screen that uses 
 | Tables, keys, constraints | `01_Schema.sql`: 15 tables with primary keys, foreign keys, CHECK and DEFAULT constraints (`df_` names) |
 | Indexes | `ix_Items_Status`, `ix_Items_DateFound`, `ix_Claims_ItemStatus`, ... |
 | Views | `vw_PublicItems` (students never see hidden marks), `vw_ClaimQueue`, `vw_Dashboard`, `vw_ItemsNearArchive` |
-| Stored procedures | `usp_LogItem`, `usp_SubmitClaim`, `usp_ApproveClaim`, `usp_GiveBack`, `usp_ArchiveItem`, `usp_RunMaintenance`, ... |
+| Stored procedures | `usp_LogItem`, `usp_SubmitClaim`, `usp_ApproveClaim`, `usp_GiveBack`, `usp_ArchiveItem`, `usp_RestoreItem`, `usp_RefreshItemReports`, `usp_RunMaintenance`, ... |
 | Transactions + TRY...CATCH | Each procedure that changes more than one table; class list import and Settings use `SqlTransaction` from C# |
 
-The diagrams are in `docs\diagrams` (open them with draw.io).
+The diagrams are in `docs\diagrams` (open them with draw.io). The logo files are in `docs\assets`.
 
 ## Fonts and icons
 
