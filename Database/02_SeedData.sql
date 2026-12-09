@@ -136,6 +136,17 @@ BEGIN CATCH
 END CATCH
 GO
 
+-- Every account has a school email (first.last@tarlac.sti.edu.ph) and a contact number
+UPDATE Users
+SET Email = LOWER(REPLACE(REPLACE(FullName, '. ', '.'), ' ', '.')) + '@tarlac.sti.edu.ph'
+WHERE Email IS NULL;
+
+UPDATE Users
+SET ContactNumber = CHOOSE(UserID % 5 + 1, '0917', '0908', '0969', '0922', '0998')
+                    + FORMAT((UserID * 7919 + 2097143) % 10000000, '0000000')
+WHERE ContactNumber IS NULL;
+GO
+
 INSERT INTO Settings (SettingKey, SettingValue, UpdatedBy, DateUpdated)
 SELECT V.SettingKey, V.SettingValue, U.UserID, V.DateUpdated
 FROM (VALUES
