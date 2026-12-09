@@ -17,6 +17,8 @@ namespace iFOUND
         {
             InitializeComponent();
             Theme.ThemeChanged += Theme_ThemeChanged;
+            // The link continues the sentence, so it starts where the text ends
+            lnkTerms.Left = lblTermsLead.Left + lblTermsLead.PreferredWidth + 4;
         }
 
         private void SignInForm_Load(object sender, EventArgs e)
@@ -126,6 +128,12 @@ namespace iFOUND
         private void lnkFirstSignIn_Click(object sender, EventArgs e)
         {
             FillDemoAccount("02000191122");
+        }
+
+        private void lnkTerms_Click(object sender, EventArgs e)
+        {
+            using (TermsDialog dialog = new TermsDialog())
+                DialogHost.ShowModal(this, dialog);
         }
 
         private void FillDemoAccount(string idNumber)

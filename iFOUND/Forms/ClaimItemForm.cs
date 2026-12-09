@@ -23,11 +23,74 @@ namespace iFOUND
         private bool whereOtherShown;
         private bool proofOtherShown;
 
+        // Designer sizes, so a bigger window can keep the photo's shape and the footer at the bottom
+        private Size designSize;
+        private Size designPhotoSize;
+        private int designPhotoIconTop;
+        private int designPhotoTextTop;
+        private int designFromReportWidth;
+        private Control[] footer;
+        private int[] footerTops;
+
         public ClaimItemForm()
         {
             InitializeComponent();
             // Two lines are enough here, so no scroll bar like the design's text area
             txtBoxSecret.TextBox.ScrollBars = ScrollBars.None;
+
+            designSize = ClientSize;
+            designPhotoSize = pnlPhoto.Size;
+            designPhotoIconTop = icoPhoto.Top;
+            designPhotoTextTop = lblPhoto.Top;
+            designFromReportWidth = pnlFromReport.Width;
+            footer = new Control[] { pnlFooterLine, btnCancel, btnSend };
+            footerTops = new int[footer.Length];
+            for (int i = 0; i < footer.Length; i++)
+                footerTops[i] = footer[i].Top;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (footer != null)
+                FitToWindow();
+        }
+
+        // Runs after the page has been widened to the window
+        private void FitToWindow()
+        {
+            int extraHeight = Math.Max(0, ClientSize.Height - designSize.Height);
+            for (int i = 0; i < footer.Length; i++)
+                footer[i].Top = footerTops[i] + extraHeight;
+            btnCancel.Left = btnSend.Left - 10 - btnCancel.Width;
+
+            // The note keeps its size against the right edge
+            int right = pnlFromReport.Right;
+            pnlFromReport.Width = designFromReportWidth;
+            pnlFromReport.Left = right - designFromReportWidth;
+
+            // A wider photo gets taller too, so the details under it move down
+            int photoHeight = pnlPhoto.Width * designPhotoSize.Height / designPhotoSize.Width;
+            int grow = photoHeight - pnlPhoto.Height;
+            if (grow != 0)
+            {
+                foreach (Control control in pnlItem.Controls)
+                {
+                    if (control.Top >= pnlPhoto.Bottom)
+                        control.Top += grow;
+                }
+                pnlPhoto.Height = photoHeight;
+            }
+            icoPhoto.Left = (pnlPhoto.Width - icoPhoto.Width) / 2;
+            icoPhoto.Top = designPhotoIconTop + (photoHeight - designPhotoSize.Height) / 2;
+            lblPhoto.Top = designPhotoTextTop + (photoHeight - designPhotoSize.Height) / 2;
+
+            // The page layout puts back the tag's designer width, so it is sized to its text again
+            tagStatus.Text = tagStatus.Text;
+            lblItemNumber.Left = tagStatus.Right + 8;
+            LayoutItemCard();
+            icoInfo.Left = lblPhone.Right + 18;
+            lblOpenClaims.Left = icoInfo.Right + 8;
         }
 
         // Claiming is part of browsing the found items, so Home stays lit
@@ -84,7 +147,12 @@ namespace iFOUND
             int days = LookupRepository.GetSettingInt("ArchiveAfterDays", 60);
             lblKeep.Text = "Unclaimed items are kept for " + days + " days.";
 
-            // The description decides how tall the card is
+            LayoutItemCard();
+        }
+
+        // The description decides how tall the card is
+        private void LayoutItemCard()
+        {
             lblDescription.Height = lblDescription.GetPreferredSize(new Size(lblDescription.Width, 0)).Height;
             pnlKeepLine.Top = lblDescription.Bottom + 11;
             icoKeep.Top = pnlKeepLine.Bottom + 10;

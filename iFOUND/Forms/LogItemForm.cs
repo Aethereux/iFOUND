@@ -29,9 +29,68 @@ namespace iFOUND
         private string tagLocker;
         private DateTime tagDateFound;
 
+        // Designer places used when the page is wider or taller than it was drawn
+        private readonly int designHeight;
+        private readonly int footerLineTop;
+        private readonly int footerButtonTop;
+        private readonly int cancelGap;
+        private readonly int chosenSwatchLeft;
+        private readonly int chosenLegendLeft;
+        private readonly int hiddenLockOffset;
+        private readonly int hiddenLabelOffset;
+        private readonly int hiddenNoteOffset;
+        private readonly int fieldGap;
+
         public LogItemForm()
         {
             InitializeComponent();
+            designHeight = ClientSize.Height;
+            footerLineTop = pnlFooterLine.Top;
+            footerButtonTop = btnSave.Top;
+            cancelGap = btnSave.Left - btnCancel.Right;
+            chosenSwatchLeft = pnlSwatchChosen.Left;
+            chosenLegendLeft = lblLegendChosen.Left;
+            hiddenLockOffset = iconHiddenLock.Left - txtBoxHidden.Left;
+            hiddenLabelOffset = lblHidden.Left - txtBoxHidden.Left;
+            hiddenNoteOffset = lblHiddenNote.Left - txtBoxHidden.Left;
+            fieldGap = txtBoxTurnedInBy.Left - txtBoxSerial.Right;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            // PageForm sets its size before InitializeComponent makes the controls
+            if (pnlLockerGrid == null)
+                return;
+
+            // The footer stays at the bottom, with Cancel right beside Save
+            int extraHeight = Math.Max(ClientSize.Height - designHeight, 0);
+            pnlFooterLine.Top = footerLineTop + extraHeight;
+            btnSave.Top = footerButtonTop + extraHeight;
+            btnCancel.Top = btnSave.Top;
+            btnCancel.Left = btnSave.Left - cancelGap - btnCancel.Width;
+
+            // The legend reads left to right
+            pnlSwatchChosen.Left = chosenSwatchLeft;
+            lblLegendChosen.Left = chosenLegendLeft;
+
+            // The lock icon and the "only staff" note stay with their label above the box
+            iconHiddenLock.Left = txtBoxHidden.Left + hiddenLockOffset;
+            lblHidden.Left = txtBoxHidden.Left + hiddenLabelOffset;
+            lblHiddenNote.Left = txtBoxHidden.Left + hiddenNoteOffset;
+
+            // Serial, turned in by and their number share the row in three equal boxes
+            int rowLeft = txtBoxSerial.Left;
+            int rowRight = cboCategory.Right;
+            int boxWidth = (rowRight - rowLeft - 2 * fieldGap) / 3;
+            txtBoxSerial.Width = boxWidth;
+            txtBoxTurnedInBy.SetBounds(rowLeft + boxWidth + fieldGap, txtBoxTurnedInBy.Top, boxWidth, txtBoxTurnedInBy.Height);
+            txtBoxTurnedInID.SetBounds(rowRight - boxWidth, txtBoxTurnedInID.Top, boxWidth, txtBoxTurnedInID.Height);
+            lblTurnedInBy.Left = txtBoxTurnedInBy.Left;
+            lblTurnedInID.Left = txtBoxTurnedInID.Left;
+
+            for (int i = 0; i < pnlLockerGrid.Controls.Count; i++)
+                PlaceLocker(pnlLockerGrid.Controls[i], i);
         }
 
         // The admin rail has no "Log item" button; the page is opened from Items
@@ -152,24 +211,29 @@ namespace iFOUND
             for (int i = pnlLockerGrid.Controls.Count - 1; i >= 0; i--)
                 pnlLockerGrid.Controls[i].Dispose();
 
-            int step = pnlLockerGrid.Width + LockerGap;
             for (int i = 0; i < lockers.Rows.Count; i++)
             {
                 DataRow row = lockers.Rows[i];
-                int column = i % 4;
-                int left = (int)Math.Floor(column * step / 4.0 + 0.5);
-                int right = (int)Math.Floor((column + 1) * step / 4.0 + 0.5) - LockerGap;
-
                 LockerTile tile = new LockerTile();
                 tile.LockerID = Convert.ToInt32(row["LockerID"]);
                 tile.LockerCode = row["LockerCode"].ToString();
                 tile.LockerType = row["LockerType"].ToString();
                 tile.NormalState = Convert.ToInt32(row["ItemCount"]) > 0 ? LockerState.HasItems : LockerState.Empty;
                 tile.State = tile.NormalState;
-                tile.SetBounds(left, (i / 4) * (40 + LockerGap), right - left, 40);
+                PlaceLocker(tile, i);
                 tile.Click += lockerTile_Click;
                 pnlLockerGrid.Controls.Add(tile);
             }
+        }
+
+        // Four lockers to a row, sharing the width of the grid
+        private void PlaceLocker(Control tile, int index)
+        {
+            int step = pnlLockerGrid.Width + LockerGap;
+            int column = index % 4;
+            int left = (int)Math.Floor(column * step / 4.0 + 0.5);
+            int right = (int)Math.Floor((column + 1) * step / 4.0 + 0.5) - LockerGap;
+            tile.SetBounds(left, (index / 4) * (40 + LockerGap), right - left, 40);
         }
 
         // Phones, IDs, keys and wallets go in the locked drawers

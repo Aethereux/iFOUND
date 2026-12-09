@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -33,6 +34,18 @@ namespace iFOUND
         private string printTicket;
         private string printGivenBy;
 
+        // Designer places used when the page is wider or taller than it was drawn
+        private readonly Dictionary<Control, Rectangle> fixedBounds = new Dictionary<Control, Rectangle>();
+        private readonly int designWidth;
+        private readonly int designHeight;
+        private readonly int slipRightGap;
+        private readonly int columnGap;
+        private readonly int fieldInset;
+        private readonly int fieldGap;
+        private readonly int footerLineTop;
+        private readonly int footerButtonTop;
+        private readonly int cancelGap;
+
         public GiveBackForm()
         {
             InitializeComponent();
@@ -40,6 +53,63 @@ namespace iFOUND
             txtBoxTicket.TextBox.CharacterCasing = CharacterCasing.Upper;
             txtBoxIDNumber.TextChanged += whoField_TextChanged;
             txtBoxFullName.TextChanged += whoField_TextChanged;
+
+            // The ticket row and the slip keep the size they were drawn at
+            fixedBounds[lblTicket] = lblTicket.Bounds;
+            fixedBounds[txtBoxTicket] = txtBoxTicket.Bounds;
+            fixedBounds[btnFind] = btnFind.Bounds;
+            fixedBounds[btnWalkIn] = btnWalkIn.Bounds;
+            foreach (Control control in pnlSlip.Controls)
+                fixedBounds[control] = control.Bounds;
+            fixedBounds[pnlSlip] = pnlSlip.Bounds;
+
+            designWidth = ClientSize.Width;
+            designHeight = ClientSize.Height;
+            slipRightGap = designWidth - pnlSlip.Right;
+            columnGap = pnlSlip.Left - pnlWho.Right;
+            fieldInset = txtBoxIDNumber.Left;
+            fieldGap = txtBoxFullName.Left - txtBoxIDNumber.Right;
+            footerLineTop = pnlFooterLine.Top;
+            footerButtonTop = btnGiveBack.Top;
+            cancelGap = btnGiveBack.Left - btnCancel.Right;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            // PageForm sets its size before InitializeComponent makes the controls
+            if (pnlSlip == null)
+                return;
+
+            foreach (KeyValuePair<Control, Rectangle> pair in fixedBounds)
+            {
+                pair.Key.Left = pair.Value.Left;
+                if (!pair.Key.AutoSize)
+                    pair.Key.Width = pair.Value.Width;
+            }
+
+            // A paper slip keeps its proportions against the right edge; the form takes the rest
+            pnlSlip.Left = Math.Max(ClientSize.Width, designWidth) - slipRightGap - pnlSlip.Width;
+            lblSlipPreview.Left = pnlSlip.Left;
+            pnlWho.Width = pnlSlip.Left - columnGap - pnlWho.Left;
+            grpChecks.Width = pnlWho.Width;
+
+            int fieldWidth = (pnlWho.Width - 2 * fieldInset - fieldGap) / 2;
+            int rightColumn = pnlWho.Width - fieldInset - fieldWidth;
+            txtBoxIDNumber.Width = fieldWidth;
+            txtBoxContact.Width = fieldWidth;
+            txtBoxFullName.SetBounds(rightColumn, txtBoxFullName.Top, fieldWidth, txtBoxFullName.Height);
+            cboCourse.SetBounds(rightColumn, cboCourse.Top, fieldWidth, cboCourse.Height);
+            lblFullName.Left = rightColumn;
+            lblCourse.Left = rightColumn;
+
+            // The footer stays at the bottom, with Cancel right beside Give back
+            int extraHeight = Math.Max(ClientSize.Height - designHeight, 0);
+            pnlFooterLine.Top = footerLineTop + extraHeight;
+            btnOverride.Top = footerButtonTop + extraHeight;
+            btnGiveBack.Top = footerButtonTop + extraHeight;
+            btnCancel.Top = btnGiveBack.Top;
+            btnCancel.Left = btnGiveBack.Left - cancelGap - btnCancel.Width;
         }
 
         public override void OnPageShown(object data)

@@ -1,18 +1,64 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using iFOUND.Controls;
 using iFOUND.Data;
+using iFOUND.UI;
 
 namespace iFOUND
 {
     public partial class DeskHomeForm : PageForm
     {
+        private const int CellGap = 12;
+
+        // Designer places used when the page is wider or taller than it was drawn
+        private readonly int designHeight;
+        private readonly int listsHeight;
+        private readonly int listHeight;
+        private readonly int todayTop;
+        private readonly int claimsArrowGap;
+        private readonly int logTitleTop;
+        private readonly int logTextTop;
+
         public DeskHomeForm()
         {
             InitializeComponent();
+            designHeight = ClientSize.Height;
+            listsHeight = pnlPickups.Height;
+            listHeight = pnlPickupList.Height;
+            todayTop = pnlToday.Top;
+            claimsArrowGap = iconClaimsArrow.Left - lblClaimsCaption.Right;
+            logTitleTop = lblLogTitle.Top;
+            logTextTop = lblLogText.Top;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            // PageForm sets its size before InitializeComponent makes the controls
+            if (pnlTodayList == null)
+                return;
+
+            // A taller window shows more pickups and reports; Today stays at the bottom
+            int extraHeight = Math.Max(ClientSize.Height - designHeight, 0);
+            pnlPickups.Height = listsHeight + extraHeight;
+            pnlReports.Height = listsHeight + extraHeight;
+            pnlPickupList.Height = listHeight + extraHeight;
+            pnlReportList.Height = listHeight + extraHeight;
+            pnlToday.Top = todayTop + extraHeight;
+
+            iconClaimsArrow.Left = lblClaimsCaption.Right + claimsArrowGap;
+
+            // On a wide tile the text fits on one line, so the title lines up with the Give back tile
+            int textWidth = Painter.MeasureText(lblLogText.Text, lblLogText.Font, Size.Empty, TextFormatFlags.NoPadding).Width;
+            bool oneLine = textWidth < lblLogText.Width;
+            lblLogTitle.Top = oneLine ? lblGiveTitle.Top : logTitleTop;
+            lblLogText.Top = oneLine ? lblGiveText.Top : logTextTop;
+
+            LayoutToday();
         }
 
         public override void OnPageShown(object data)
@@ -112,10 +158,26 @@ namespace iFOUND
             {
                 DataRow row = table.Rows[i];
                 DeskActivityCell cell = new DeskActivityCell();
-                cell.Location = new System.Drawing.Point(i * 300, 0);
                 cell.ShowDivider = i > 0;
                 cell.SetActivity(Convert.ToDateTime(row["LogDate"]).ToString("h:mm tt"), ActivityText(row));
                 pnlTodayList.Controls.Add(cell);
+            }
+            LayoutToday();
+        }
+
+        // Four columns share the width of the list
+        private void LayoutToday()
+        {
+            double step = (pnlTodayList.Width + CellGap) / 4.0;
+            int column = 0;
+            foreach (Control control in pnlTodayList.Controls)
+            {
+                if (!(control is DeskActivityCell))
+                    continue;
+                int left = (int)Math.Round(column * step);
+                int right = (int)Math.Round((column + 1) * step) - CellGap;
+                control.SetBounds(left, 0, right - left, control.Height);
+                column++;
             }
         }
 

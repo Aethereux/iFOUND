@@ -67,7 +67,9 @@ namespace iFOUND.Controls
             //
             // lblText
             //
-            this.lblText.Font = new System.Drawing.Font("Nunito Sans", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblText.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblText.Font =new System.Drawing.Font("Nunito Sans", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblText.LineSpacing = -2;
             this.lblText.Location = new System.Drawing.Point(13, 17);
             this.lblText.Name = "lblText";

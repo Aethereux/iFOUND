@@ -539,6 +539,7 @@ namespace iFOUND
             this.Controls.Add(this.lblContext);
             this.Name = "SettingsForm";
             this.Text = "Settings";
+            this.Resize += new System.EventHandler(this.SettingsForm_Resize);
             this.pnlRules.ResumeLayout(false);
             this.pnlRules.PerformLayout();
             this.pnlHours.ResumeLayout(false);

@@ -72,6 +72,7 @@ namespace iFOUND.Controls
             //
             // iconClock
             //
+            this.iconClock.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.iconClock.Icon = iFOUND.UI.FaIcon.Clock;
             this.iconClock.IconRegular = true;
             this.iconClock.IconSize = 13F;
@@ -82,6 +83,7 @@ namespace iFOUND.Controls
             //
             // lblDays
             //
+            this.lblDays.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDays.AutoSize = true;
             this.lblDays.Font = new System.Drawing.Font("Rubik SemiBold", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDays.ForeRole = iFOUND.UI.ColorRole.Ink2;

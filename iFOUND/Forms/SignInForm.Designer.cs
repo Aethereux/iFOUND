@@ -65,6 +65,8 @@
             this.lnkStudent = new iFOUND.Controls.ThemedLabel();
             this.lblDot3 = new iFOUND.Controls.ThemedLabel();
             this.lnkFirstSignIn = new iFOUND.Controls.ThemedLabel();
+            this.lblTermsLead = new iFOUND.Controls.ThemedLabel();
+            this.lnkTerms = new iFOUND.Controls.ThemedLabel();
             this.pnlHero.SuspendLayout();
             this.pnlBadge.SuspendLayout();
             this.pnlHeroBottom.SuspendLayout();
@@ -269,9 +271,9 @@
             this.pnlForm.Controls.Add(this.icoError);
             this.pnlForm.Controls.Add(this.lblError);
             this.pnlForm.Controls.Add(this.pnlActions);
-            this.pnlForm.Location = new System.Drawing.Point(61, 170);
+            this.pnlForm.Location = new System.Drawing.Point(61, 155);
             this.pnlForm.Name = "pnlForm";
-            this.pnlForm.Size = new System.Drawing.Size(395, 430);
+            this.pnlForm.Size = new System.Drawing.Size(395, 460);
             this.pnlForm.TabIndex = 0;
             //
             // lblHeading
@@ -366,6 +368,8 @@
             this.pnlActions.Controls.Add(this.btnSignIn);
             this.pnlActions.Controls.Add(this.pnlDivider);
             this.pnlActions.Controls.Add(this.lblHelp);
+            this.pnlActions.Controls.Add(this.lblTermsLead);
+            this.pnlActions.Controls.Add(this.lnkTerms);
             this.pnlActions.Controls.Add(this.lblDemo);
             this.pnlActions.Controls.Add(this.lnkAdmin);
             this.pnlActions.Controls.Add(this.lblDot1);
@@ -376,7 +380,7 @@
             this.pnlActions.Controls.Add(this.lnkFirstSignIn);
             this.pnlActions.Location = new System.Drawing.Point(0, 253);
             this.pnlActions.Name = "pnlActions";
-            this.pnlActions.Size = new System.Drawing.Size(395, 175);
+            this.pnlActions.Size = new System.Drawing.Size(395, 205);
             this.pnlActions.TabIndex = 2;
             //
             // btnSignIn
@@ -416,7 +420,7 @@
             this.lblDemo.AutoSize = true;
             this.lblDemo.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDemo.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDemo.Location = new System.Drawing.Point(0, 149);
+            this.lblDemo.Location = new System.Drawing.Point(0, 179);
             this.lblDemo.Name = "lblDemo";
             this.lblDemo.Size = new System.Drawing.Size(86, 18);
             this.lblDemo.TabIndex = 3;
@@ -428,7 +432,7 @@
             this.lnkAdmin.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkAdmin.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkAdmin.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkAdmin.Location = new System.Drawing.Point(91, 149);
+            this.lnkAdmin.Location = new System.Drawing.Point(91, 179);
             this.lnkAdmin.Name = "lnkAdmin";
             this.lnkAdmin.Size = new System.Drawing.Size(42, 18);
             this.lnkAdmin.TabIndex = 4;
@@ -440,7 +444,7 @@
             this.lblDot1.AutoSize = true;
             this.lblDot1.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDot1.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDot1.Location = new System.Drawing.Point(137, 149);
+            this.lblDot1.Location = new System.Drawing.Point(137, 179);
             this.lblDot1.Name = "lblDot1";
             this.lblDot1.Size = new System.Drawing.Size(5, 18);
             this.lblDot1.TabIndex = 5;
@@ -452,7 +456,7 @@
             this.lnkFaculty.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkFaculty.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkFaculty.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkFaculty.Location = new System.Drawing.Point(146, 149);
+            this.lnkFaculty.Location = new System.Drawing.Point(146, 179);
             this.lnkFaculty.Name = "lnkFaculty";
             this.lnkFaculty.Size = new System.Drawing.Size(46, 18);
             this.lnkFaculty.TabIndex = 6;
@@ -464,7 +468,7 @@
             this.lblDot2.AutoSize = true;
             this.lblDot2.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDot2.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDot2.Location = new System.Drawing.Point(196, 149);
+            this.lblDot2.Location = new System.Drawing.Point(196, 179);
             this.lblDot2.Name = "lblDot2";
             this.lblDot2.Size = new System.Drawing.Size(5, 18);
             this.lblDot2.TabIndex = 7;
@@ -476,7 +480,7 @@
             this.lnkStudent.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkStudent.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkStudent.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkStudent.Location = new System.Drawing.Point(205, 149);
+            this.lnkStudent.Location = new System.Drawing.Point(205, 179);
             this.lnkStudent.Name = "lnkStudent";
             this.lnkStudent.Size = new System.Drawing.Size(50, 18);
             this.lnkStudent.TabIndex = 8;
@@ -488,7 +492,7 @@
             this.lblDot3.AutoSize = true;
             this.lblDot3.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDot3.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDot3.Location = new System.Drawing.Point(259, 149);
+            this.lblDot3.Location = new System.Drawing.Point(259, 179);
             this.lblDot3.Name = "lblDot3";
             this.lblDot3.Size = new System.Drawing.Size(5, 18);
             this.lblDot3.TabIndex = 9;
@@ -500,12 +504,36 @@
             this.lnkFirstSignIn.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkFirstSignIn.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkFirstSignIn.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkFirstSignIn.Location = new System.Drawing.Point(268, 149);
+            this.lnkFirstSignIn.Location = new System.Drawing.Point(268, 179);
             this.lnkFirstSignIn.Name = "lnkFirstSignIn";
             this.lnkFirstSignIn.Size = new System.Drawing.Size(73, 18);
             this.lnkFirstSignIn.TabIndex = 10;
             this.lnkFirstSignIn.Text = "First login";
             this.lnkFirstSignIn.Click += new System.EventHandler(this.lnkFirstSignIn_Click);
+            //
+            // lblTermsLead
+            //
+            this.lblTermsLead.AutoSize = true;
+            this.lblTermsLead.Font = new System.Drawing.Font("Nunito Sans", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblTermsLead.ForeRole = iFOUND.UI.ColorRole.Ink2;
+            this.lblTermsLead.Location = new System.Drawing.Point(0, 147);
+            this.lblTermsLead.Name = "lblTermsLead";
+            this.lblTermsLead.Size = new System.Drawing.Size(197, 19);
+            this.lblTermsLead.TabIndex = 11;
+            this.lblTermsLead.Text = "By logging in, you agree to the";
+            //
+            // lnkTerms
+            //
+            this.lnkTerms.AutoSize = true;
+            this.lnkTerms.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lnkTerms.Font = new System.Drawing.Font("Nunito Sans", 13.5F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
+            this.lnkTerms.ForeRole = iFOUND.UI.ColorRole.Link;
+            this.lnkTerms.Location = new System.Drawing.Point(199, 147);
+            this.lnkTerms.Name = "lnkTerms";
+            this.lnkTerms.Size = new System.Drawing.Size(116, 19);
+            this.lnkTerms.TabIndex = 12;
+            this.lnkTerms.Text = "Terms of Service";
+            this.lnkTerms.Click += new System.EventHandler(this.lnkTerms_Click);
             //
             // SignInForm
             //
@@ -573,5 +601,7 @@
         private iFOUND.Controls.ThemedLabel lnkStudent;
         private iFOUND.Controls.ThemedLabel lblDot3;
         private iFOUND.Controls.ThemedLabel lnkFirstSignIn;
+        private iFOUND.Controls.ThemedLabel lblTermsLead;
+        private iFOUND.Controls.ThemedLabel lnkTerms;
     }
 }

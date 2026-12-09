@@ -553,6 +553,7 @@ namespace iFOUND
             this.Controls.Add(this.pnlToday);
             this.Name = "AdminHomeForm";
             this.Text = "Home";
+            this.Resize += new System.EventHandler(this.AdminHomeForm_Resize);
             this.pnlSearch.ResumeLayout(false);
             this.pnlSearch.PerformLayout();
             this.pnlReviewTile.ResumeLayout(false);

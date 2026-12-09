@@ -508,7 +508,7 @@
             //
             this.chkSerial.Location = new System.Drawing.Point(429, 285);
             this.chkSerial.Name = "chkSerial";
-            this.chkSerial.Size = new System.Drawing.Size(400, 36);
+            this.chkSerial.Size = new System.Drawing.Size(176, 36);
             this.chkSerial.TabIndex = 14;
             this.chkSerial.Text = "Serial number";
             this.chkSerial.TextGap = 4;

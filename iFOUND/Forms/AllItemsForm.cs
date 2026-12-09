@@ -24,6 +24,8 @@ namespace iFOUND
         private string claimNumber = null;
         private string reportNumber = null;
         private bool loading = false;
+        private int listHeight = 0;
+        private DataTable history = null;
 
         // Used while the list is printed; one page can only hold part of it
         private static readonly CultureInfo english = CultureInfo.InvariantCulture;
@@ -115,7 +117,7 @@ namespace iFOUND
             btnGiveBack.Visible = admin;
             lblGiveBackHint.Visible = admin;
 
-            int top = admin ? 677 : 697;
+            int top = pnlDetail.Height - (admin ? 91 : 71);
             pnlFooterLine.Top = top;
             btnEdit.Top = top + 13;
             btnPrintTag.Top = top + 13;
@@ -221,7 +223,8 @@ namespace iFOUND
             emptyItems.Visible = items.Rows.Count == 0;
             if (emptyItems.Visible)
                 ExplainEmptyList();
-            pnlItems.Height = Math.Max(pnlItemsClip.Height, btnShowMore.Visible ? btnShowMore.Bottom + 16 : y);
+            listHeight = btnShowMore.Visible ? btnShowMore.Bottom + 16 : y;
+            pnlItems.Height = Math.Max(pnlItemsClip.Height, listHeight);
             ScrollList(0);
             pnlItems.ResumeLayout();
         }
@@ -320,9 +323,7 @@ namespace iFOUND
 
             lblItemContext.Text = "Item " + item["ItemNumber"].ToString() + " · " + item["CategoryName"].ToString();
             lblItemName.Text = item["ItemName"].ToString();
-            tagItemStatus.Status = StatusTag.FromItemStatus(itemStatus);
-            tagItemStatus.Left = pnlDetail.Width - 24 - tagItemStatus.Width;
-            lblItemName.Width = tagItemStatus.Left - 24 - lblItemName.Left;
+            ShowStatusTag();
 
             lblKeptIn.Text = LockerText(item);
             // A tag only makes sense while the item sits in a locker or drawer
@@ -359,7 +360,16 @@ namespace iFOUND
             pnlClaim.Visible = hasClaim;
             pnlHistory.Top = hasClaim ? 373 : pnlClaim.Top;
 
-            DisplayHistory(ItemRepository.GetItemHistory(itemID));
+            history = ItemRepository.GetItemHistory(itemID);
+            DisplayHistory();
+        }
+
+        // The tag fits its text at the right end of the name line
+        private void ShowStatusTag()
+        {
+            tagItemStatus.Status = StatusTag.FromItemStatus(item["Status"].ToString());
+            tagItemStatus.Left = pnlDetail.Width - 24 - tagItemStatus.Width;
+            lblItemName.Width = tagItemStatus.Left - 24 - lblItemName.Left;
         }
 
         private void DisplayPhoto(byte[] photo)
@@ -408,7 +418,7 @@ namespace iFOUND
             return true;
         }
 
-        private void DisplayHistory(DataTable history)
+        private void DisplayHistory()
         {
             pnlHistoryRows.SuspendLayout();
             while (pnlHistoryRows.Controls.Count > 0)
@@ -427,6 +437,7 @@ namespace iFOUND
             {
                 ItemHistoryRow row = new ItemHistoryRow();
                 row.Location = new Point(0, y);
+                row.Width = pnlHistoryRows.Width;
                 row.ShowEvent(Convert.ToDateTime(history.Rows[i]["EventDate"]), history.Rows[i]["Details"].ToString());
                 pnlHistoryRows.Controls.Add(row);
                 y += 27;
@@ -446,6 +457,32 @@ namespace iFOUND
         {
             int lowest = Math.Min(0, pnlItemsClip.Height - pnlItems.Height);
             pnlItems.Top = Math.Max(lowest, Math.Min(0, pnlItems.Top + by));
+        }
+
+        // A bigger window widens every column. These parts keep their place beside each other:
+        // the header buttons at the end of the search box, the photo hint in the middle, three equal cards.
+        private void AllItemsForm_Resize(object sender, EventArgs e)
+        {
+            txtBoxSearch.Width = pnlList.Width - 16 - txtBoxSearch.Left;
+            btnSavePdf.Left = txtBoxSearch.Right - btnSavePdf.Width;
+            btnLogItem.Left = btnSavePdf.Left - 8 - btnLogItem.Width;
+            LayoutChips();
+
+            icoPhoto.Left = (pnlPhoto.Width - icoPhoto.Width) / 2;
+            lblPhoto.Left = (pnlPhoto.Width - lblPhoto.Width) / 2;
+
+            int cardWidth = (pnlPhoto.Width - 24) / 3;
+            pnlKeptIn.Width = cardWidth;
+            pnlFoundAt.SetBounds(pnlKeptIn.Right + 12, pnlFoundAt.Top, cardWidth, pnlFoundAt.Height);
+            pnlDays.SetBounds(pnlFoundAt.Right + 12, pnlDays.Top, pnlPhoto.Right - pnlFoundAt.Right - 12, pnlDays.Height);
+
+            pnlItems.Height = Math.Max(pnlItemsClip.Height, listHeight);
+            ScrollList(0);
+            if (item != null)
+            {
+                ShowStatusTag();
+                DisplayHistory();
+            }
         }
 
         private void itemRow_Click(object sender, EventArgs e)

@@ -42,6 +42,8 @@ namespace iFOUND
                 main.ClientSize = ShotSize();
                 main.StartPage = target;
                 main.StartData = data;
+                // IFOUND_SHOT_LOGIN=1 includes the "Logged in successfully" message
+                main.ShowLoginMessage = Environment.GetEnvironmentVariable("IFOUND_SHOT_LOGIN") == "1";
                 PlaceForCapture(main);
                 main.Show();
                 Settle(2000);

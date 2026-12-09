@@ -71,6 +71,17 @@ namespace iFOUND.Controls
             }
         }
 
+        // A wider row gives the detail more room before it wraps
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (lblDetail != null && Width > 52 && lblDetail.MaximumSize.Width != Width - 52)
+            {
+                lblDetail.MaximumSize = new System.Drawing.Size(Width - 52, 0);
+                LayoutStep();
+            }
+        }
+
         // The current step has 10px of padding inside its box; the others line up with it
         private void LayoutStep()
         {

@@ -12,10 +12,15 @@ namespace iFOUND
     public partial class AdminHomeForm : PageForm
     {
         private const int TodayRows = 4;
+        private const int TodayRowHeight = 102;
+
+        private int fullLogGap;
+        private int todaySlots = 0;
 
         public AdminHomeForm()
         {
             InitializeComponent();
+            fullLogGap = pnlToday.Width - btnFullLog.Right;
         }
 
         public override void OnPageShown(object data)
@@ -119,7 +124,6 @@ namespace iFOUND
             DataTable pickups = ClaimRepository.GetPickups();
             ClearRows(pnlPickupRows);
             lblPickupsCount.Text = pickups.Rows.Count.ToString();
-            int rowHeight = pnlPickupRows.Height / 2;
 
             for (int i = 0; i < pickups.Rows.Count; i++)
             {
@@ -132,7 +136,7 @@ namespace iFOUND
                 row.ItemText = pickup["ItemName"].ToString() + " · " + LockerText(pickup["LockerText"]);
                 row.TicketText = pickup["TicketNumber"].ToString() + " · pick up by " + pickUpBy.ToString("MMM d", CultureInfo.InvariantCulture);
                 row.ShowDivider = i < pickups.Rows.Count - 1;
-                row.SetBounds(0, i * rowHeight, pnlPickupRows.ClientSize.Width, rowHeight);
+                row.SetBounds(0, i * row.Height, pnlPickupRows.ClientSize.Width, row.Height);
                 pnlPickupRows.Controls.Add(row);
             }
             lblPickupsEmpty.Visible = pickups.Rows.Count == 0;
@@ -140,9 +144,9 @@ namespace iFOUND
 
         private void DisplayToday()
         {
-            DataTable events = ActivityRepository.GetDayEvents(AppClock.Today, TodayRows);
+            todaySlots = TodaySlotCount();
+            DataTable events = ActivityRepository.GetDayEvents(AppClock.Today, todaySlots);
             ClearRows(pnlTodayRows);
-            int height = pnlTodayRows.Height;
 
             for (int i = 0; i < events.Rows.Count; i++)
             {
@@ -155,14 +159,50 @@ namespace iFOUND
                 row.Icon = EventIcon(log["Action"].ToString());
                 row.Sentence = sentence;
                 row.Details = details;
-                row.ShowDivider = i < TodayRows - 1;
-                // The rows share the panel's height evenly, like the design
-                int top = (i * height + TodayRows - 1) / TodayRows;
-                int bottom = ((i + 1) * height + TodayRows - 1) / TodayRows;
-                row.SetBounds(0, top, pnlTodayRows.Width, bottom - top);
+                row.ShowDivider = i < todaySlots - 1;
                 pnlTodayRows.Controls.Add(row);
             }
+            LayoutTodayRows();
             lblTodayEmpty.Visible = events.Rows.Count == 0;
+        }
+
+        // A taller window shows more of today's events, each about as tall as in the design
+        private int TodaySlotCount()
+        {
+            return Math.Max(TodayRows, pnlTodayRows.Height / TodayRowHeight);
+        }
+
+        // The rows share the panel's height evenly, like the design
+        private void LayoutTodayRows()
+        {
+            int height = pnlTodayRows.Height;
+            for (int i = 0; i < pnlTodayRows.Controls.Count; i++)
+            {
+                int top = (i * height + todaySlots - 1) / todaySlots;
+                int bottom = ((i + 1) * height + todaySlots - 1) / todaySlots;
+                pnlTodayRows.Controls[i].SetBounds(0, top, pnlTodayRows.Width, bottom - top);
+            }
+        }
+
+        private void AdminHomeForm_Resize(object sender, EventArgs e)
+        {
+            btnFullLog.Left = pnlToday.Width - fullLogGap - btnFullLog.Width;
+
+            if (todaySlots == 0)
+                return;
+            if (TodaySlotCount() == todaySlots)
+            {
+                LayoutTodayRows();
+                return;
+            }
+            try
+            {
+                DisplayToday();
+            }
+            catch (SqlException ex)
+            {
+                ShowError("The home page could not load its data.\n\n" + ex.Message);
+            }
         }
 
         // Writes a log row as the sentence shown on the home page

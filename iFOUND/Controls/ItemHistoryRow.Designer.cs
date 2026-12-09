@@ -43,6 +43,8 @@
             //
             // lblWhat
             //
+            this.lblWhat.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblWhat.AutoEllipsis = true;
             this.lblWhat.Location = new System.Drawing.Point(140, 0);
             this.lblWhat.Name = "lblWhat";

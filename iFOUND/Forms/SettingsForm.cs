@@ -13,9 +13,19 @@ namespace iFOUND
         private List<string> categories = new List<string>();
         private List<string> places = new List<string>();
 
+        private int designHeight;
+        private int numberBoxWidth;
+        private int unitGap;
+        private int lockersGap;
+        private int chipsWidth = 0;
+
         public SettingsForm()
         {
             InitializeComponent();
+            designHeight = ClientSize.Height;
+            numberBoxWidth = txtBoxArchiveDays.Width;
+            unitGap = lblArchiveDaysUnit.Left - txtBoxArchiveDays.Right;
+            lockersGap = pnlLockers.Width - txtBoxLockers.Right;
             txtBoxNewCategory.TextBox.KeyDown += new KeyEventHandler(txtBoxNewCategory_KeyDown);
             txtBoxNewPlace.TextBox.KeyDown += new KeyEventHandler(txtBoxNewPlace_KeyDown);
         }
@@ -116,6 +126,31 @@ namespace iFOUND
             input.Top = top;
             button.Top = top;
             card.Height = top + input.Height + 15;
+        }
+
+        private void SettingsForm_Resize(object sender, EventArgs e)
+        {
+            // The footer stays at the bottom of the window with its two buttons side by side
+            pnlFooter.Top = Math.Max(ClientSize.Height, designHeight) - pnlFooter.Height;
+            btnCancel.Left = btnSave.Left - 10 - btnCancel.Width;
+
+            // Number boxes keep their size: in Rules each box sits just before its unit, in Lockers they stay on the right
+            txtBoxArchiveDays.SetBounds(lblArchiveDaysUnit.Left - unitGap - numberBoxWidth, txtBoxArchiveDays.Top, numberBoxWidth, txtBoxArchiveDays.Height);
+            txtBoxTicketDays.SetBounds(lblTicketDaysUnit.Left - unitGap - numberBoxWidth, txtBoxTicketDays.Top, numberBoxWidth, txtBoxTicketDays.Height);
+            txtBoxMaxClaims.SetBounds(lblMaxClaimsUnit.Left - unitGap - numberBoxWidth, txtBoxMaxClaims.Top, numberBoxWidth, txtBoxMaxClaims.Height);
+            txtBoxLockers.SetBounds(pnlLockers.Width - lockersGap - numberBoxWidth, txtBoxLockers.Top, numberBoxWidth, txtBoxLockers.Height);
+            txtBoxDrawers.SetBounds(pnlLockers.Width - lockersGap - numberBoxWidth, txtBoxDrawers.Top, numberBoxWidth, txtBoxDrawers.Height);
+
+            txtBoxNewCategory.Width = btnAddCategory.Left - 8 - txtBoxNewCategory.Left;
+            txtBoxNewPlace.Width = btnAddPlace.Left - 8 - txtBoxNewPlace.Left;
+
+            // The chips wrap again when their card changes width
+            if (categories.Count + places.Count > 0 && pnlCategoryChips.Width != chipsWidth)
+            {
+                chipsWidth = pnlCategoryChips.Width;
+                DisplayCategories();
+                DisplayPlaces();
+            }
         }
 
         private void categoryChip_RemoveClicked(object sender, EventArgs e)

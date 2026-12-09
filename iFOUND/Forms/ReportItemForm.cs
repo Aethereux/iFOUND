@@ -29,11 +29,58 @@ namespace iFOUND
         private int otherCategoryID;
         private string officeHours = "Mon to Fri, 8:00 AM to 5:00 PM";
 
+        // Designer sizes, so a bigger window keeps the footer at the bottom
+        private Size designSize;
+        private Control[] footer;
+        private int[] footerTops;
+
         public ReportItemForm()
         {
             InitializeComponent();
             // Two lines are enough here, so no scroll bars like the design's text areas
             txtBoxDescribe.TextBox.ScrollBars = ScrollBars.None;
+
+            designSize = ClientSize;
+            footer = new Control[] { pnlFooterLine, icoPhone, lblPhone, btnCancel, btnSend };
+            footerTops = new int[footer.Length];
+            for (int i = 0; i < footer.Length; i++)
+                footerTops[i] = footer[i].Top;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (footer != null)
+                FitToWindow();
+        }
+
+        // Runs after the page has been widened to the window
+        private void FitToWindow()
+        {
+            int extraHeight = Math.Max(0, ClientSize.Height - designSize.Height);
+            for (int i = 0; i < footer.Length; i++)
+                footer[i].Top = footerTops[i] + extraHeight;
+            btnCancel.Left = btnSend.Left - 10 - btnCancel.Width;
+
+            // The two choices share the row
+            int pageWidth = Math.Max(ClientSize.Width, designSize.Width);
+            chipLost.Width = (pageWidth - chipLost.Left * 2 - 12) / 2;
+            chipFound.Left = chipLost.Right + 12;
+            chipFound.Width = pageWidth - chipLost.Left - chipFound.Left;
+
+            lblPhotoHelp.Left = btnChoosePhoto.Right + 12;
+            lblPhotoHelp.Width = pnlForm.ClientSize.Width - 17 - lblPhotoHelp.Left;
+
+            int fieldWidth = (grpWhereNow.Width - txtBoxHandedTo.Left - 17 - 16) / 2;
+            txtBoxHandedTo.Width = fieldWidth;
+            lblHandedPlace.Left = txtBoxHandedTo.Right + 16;
+            cboHandedPlace.Left = lblHandedPlace.Left;
+            cboHandedPlace.Width = fieldWidth;
+
+            // The page layout puts back the tag's designer width, so it is sized to its text again
+            tagStep1.Text = tagStep1.Text;
+            PlaceMarks();
+            LayoutSteps();
         }
 
         // data: "Lost" or "Found" for a new report, or a report number like RP-2026-0019 to change it
@@ -199,13 +246,7 @@ namespace iFOUND
             bool lost = chipLost.Selected;
             lblName.Text = lost ? "What did you lose?" : "What did you find?";
             lblWhere.Text = lost ? "Where did you lose it?" : "Where did you find it?";
-            // Each * sits right after its label, whatever the label's width
-            lblNameMark.Left = lblName.Right + 2;
-            lblDateMark.Left = lblDate.Right + 2;
-            lblTimeMark.Left = lblTime.Right + 2;
-            lblCategoryMark.Left = lblCategory.Right + 2;
-            lblWhereMark.Left = lblWhere.Right + 2;
-            lblPhotoHint.Left = lblPhoto.Right + 2;
+            PlaceMarks();
             txtBoxName.Placeholder = lost ? "e.g. Black umbrella" : "e.g. Pink pencil case";
             grpWhereNow.Visible = !lost;
 
@@ -224,7 +265,23 @@ namespace iFOUND
                 lblStep3Text.Text = "It appears in **Found on campus** so the owner can say “This is mine”.";
             }
 
-            // The steps get taller or shorter with their text
+            LayoutSteps();
+        }
+
+        // Each * sits right after its label, whatever the label's width
+        private void PlaceMarks()
+        {
+            lblNameMark.Left = lblName.Right + 2;
+            lblDateMark.Left = lblDate.Right + 2;
+            lblTimeMark.Left = lblTime.Right + 2;
+            lblCategoryMark.Left = lblCategory.Right + 2;
+            lblWhereMark.Left = lblWhere.Right + 2;
+            lblPhotoHint.Left = lblPhoto.Right + 2;
+        }
+
+        // The steps get taller or shorter with their text
+        private void LayoutSteps()
+        {
             lblStep2Text.Height = lblStep2Text.GetPreferredSize(new Size(lblStep2Text.Width, 0)).Height;
             lblStep3.Top = lblStep2Text.Bottom + 11;
             lblStep3Text.Top = lblStep3.Top;

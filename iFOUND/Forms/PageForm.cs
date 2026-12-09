@@ -12,6 +12,8 @@ namespace iFOUND
     {
         public event PageNavigateEventHandler NavigateRequested;
 
+        private ResponsiveLayout responsiveLayout;
+
         public PageForm()
         {
             FormBorderStyle = FormBorderStyle.None;
@@ -45,6 +47,28 @@ namespace iFOUND
         // Called after the theme changes or another page changed the data
         public virtual void RefreshPage()
         {
+        }
+
+        // Pages that size their own content to the window (Student home, Search) say true,
+        // so the shared ResponsiveLayout leaves them alone
+        [Browsable(false)]
+        public virtual bool LaysOutOwnWidth
+        {
+            get { return false; }
+        }
+
+        // MainForm calls this while the page still has its designer size, before it fills the window
+        public void StartResponsiveLayout()
+        {
+            if (!LaysOutOwnWidth && !IsDesignMode)
+                responsiveLayout = new ResponsiveLayout(this);
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            if (responsiveLayout != null)
+                responsiveLayout.Apply();
+            base.OnResize(e);
         }
 
         // Pages that only show data say true, so MainForm reloads them when someone else

@@ -12,9 +12,72 @@ namespace iFOUND
     {
         private string savedTheme = "System";
 
+        // Designer sizes, so a bigger window keeps the footer at the bottom and the theme choices in one row
+        private int designHeight;
+        private Control[] footer;
+        private int[] footerTops;
+        private Control[] themeOptions;
+        private int[] themeOptionWidths;
+        private Control[] themeParts;
+        private int[] themePartLefts;
+
         public AccountSettingsForm()
         {
             InitializeComponent();
+
+            designHeight = ClientSize.Height;
+            footer = new Control[] { pnlFooterLine, lblSaveMessage, btnCancel, btnSave };
+            footerTops = new int[footer.Length];
+            for (int i = 0; i < footer.Length; i++)
+                footerTops[i] = footer[i].Top;
+            themeOptions = new Control[] { pnlLight, pnlDark, pnlSystem };
+            themeOptionWidths = new int[themeOptions.Length];
+            for (int i = 0; i < themeOptions.Length; i++)
+                themeOptionWidths[i] = themeOptions[i].Width;
+            themeParts = new Control[] { rdoLight, icoLight, lblLight, rdoDark, icoDark, lblDark, rdoSystem, icoSystem, lblSystem };
+            themePartLefts = new int[themeParts.Length];
+            for (int i = 0; i < themeParts.Length; i++)
+                themePartLefts[i] = themeParts[i].Left;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (themeParts != null)
+                FitToWindow();
+        }
+
+        // Runs after the page has been widened to the window
+        private void FitToWindow()
+        {
+            int extraHeight = Math.Max(0, ClientSize.Height - designHeight);
+            for (int i = 0; i < footer.Length; i++)
+                footer[i].Top = footerTops[i] + extraHeight;
+            btnCancel.Left = btnSave.Left - 10 - btnCancel.Width;
+
+            // The three theme choices share the row in their designed proportions, 8px apart
+            int left = pnlLight.Left;
+            int right = pnlAppearance.ClientSize.Width - left;
+            int designTotal = 0;
+            foreach (int width in themeOptionWidths)
+                designTotal += width;
+            int total = right - left - 8 * (themeOptions.Length - 1);
+            for (int i = 0; i < themeOptions.Length; i++)
+            {
+                themeOptions[i].Left = left;
+                if (i == themeOptions.Length - 1)
+                    themeOptions[i].Width = right - left;
+                else
+                    themeOptions[i].Width = themeOptionWidths[i] * total / designTotal;
+                left = themeOptions[i].Right + 8;
+            }
+
+            // Each choice keeps its radio, icon and name centered
+            for (int i = 0; i < themeParts.Length; i++)
+            {
+                int option = Array.IndexOf(themeOptions, themeParts[i].Parent);
+                themeParts[i].Left = themePartLefts[i] + (themeOptions[option].Width - themeOptionWidths[option]) / 2;
+            }
         }
 
         public override void OnPageShown(object data)

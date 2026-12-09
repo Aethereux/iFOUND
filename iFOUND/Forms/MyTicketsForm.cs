@@ -17,11 +17,28 @@ namespace iFOUND
         private DataRow selectedClaim;
         private string officeHours;
         private Bitmap ticketImage;
+        private bool showTicket;
+
+        // Designer sizes of the "Where your claim is" column
+        private int designProgressWidth;
+        private int progressRightMargin;
 
         public MyTicketsForm()
         {
             InitializeComponent();
             cboStatus.SelectedIndex = 0;
+            designProgressWidth = pnlProgress.Width;
+            progressRightMargin = ClientSize.Width - pnlProgress.Right;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (designProgressWidth == 0)
+                return;
+            LayoutProgress();
+            lblExpiryDate.Left = lblExpiry1.Right + 4;
+            lblExpiry2.Left = lblExpiryDate.Right;
         }
 
         public override void OnPageShown(object data)
@@ -195,11 +212,11 @@ namespace iFOUND
             lblTitle.Text = row["ItemName"].ToString();
 
             // Only an approved claim has a ticket the student can still use
-            bool showTicket = status == "Approved" && row["TicketNumber"] != DBNull.Value;
+            showTicket = status == "Approved" && row["TicketNumber"] != DBNull.Value;
             pnlTicket.Visible = showTicket;
             pnlExpiryNote.Visible = showTicket;
             btnSavePdf.Visible = showTicket;
-            pnlProgress.Left = showTicket ? pnlTicket.Right + 16 : pnlTicket.Left;
+            LayoutProgress();
 
             if (showTicket)
             {
@@ -305,19 +322,40 @@ namespace iFOUND
             pnlSteps.SuspendLayout();
             while (pnlSteps.Controls.Count > 0)
                 pnlSteps.Controls[0].Dispose();
-            int y = 0;
             foreach (ClaimStepRow step in steps)
             {
                 // Steps not reached yet are grayed out
                 if (step.StepIcon == FaIcon.Circle && step.IconRegular)
                     step.TitleRole = ColorRole.Ink2;
-                step.Location = new Point(0, y);
                 pnlSteps.Controls.Add(step);
+            }
+            StackSteps();
+            pnlSteps.ResumeLayout();
+        }
+
+        // Each step is as wide as the panel, so its height depends on how its text wraps
+        private void StackSteps()
+        {
+            int y = 0;
+            foreach (Control step in pnlSteps.Controls)
+            {
+                step.Width = pnlSteps.ClientSize.Width;
+                step.Location = new Point(0, y);
                 y += step.Height + 14;
             }
-            pnlSteps.Height = y - 14;
-            pnlSteps.ResumeLayout();
+            if (y > 0)
+                pnlSteps.Height = y - 14;
             pnlProgress.Height = pnlSteps.Bottom + 17;
+        }
+
+        // Next to the ticket, or in its place when there is none
+        private void LayoutProgress()
+        {
+            int columnLeft = pnlTicket.Right + 16;
+            pnlProgress.Width = Math.Max(designProgressWidth, ClientSize.Width - progressRightMargin - columnLeft);
+            pnlProgress.Left = showTicket ? columnLeft : pnlTicket.Left;
+            pnlSteps.Width = pnlProgress.ClientSize.Width - pnlSteps.Left * 2;
+            StackSteps();
         }
 
         private ClaimStepRow NewStep(FaIcon icon, ColorRole iconRole, string title, string detail)

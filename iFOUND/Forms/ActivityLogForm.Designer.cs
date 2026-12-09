@@ -365,6 +365,7 @@ namespace iFOUND
             this.Controls.Add(this.lblContext);
             this.Name = "ActivityLogForm";
             this.Text = "Activity log";
+            this.Resize += new System.EventHandler(this.ActivityLogForm_Resize);
             this.pnlTable.ResumeLayout(false);
             this.pnlHeader.ResumeLayout(false);
             this.pnlHeader.PerformLayout();

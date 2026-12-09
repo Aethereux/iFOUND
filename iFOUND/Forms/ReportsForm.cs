@@ -16,6 +16,8 @@ namespace iFOUND
     {
         private static readonly CultureInfo english = CultureInfo.InvariantCulture;
         private bool loading = true;
+        // -1 until the report has loaded
+        private int nearArchiveCount = -1;
 
         public ReportsForm()
         {
@@ -146,12 +148,12 @@ namespace iFOUND
         private void DisplayNearArchive(DataTable items, int archiveDays)
         {
             int count = items.Rows.Count;
+            nearArchiveCount = count;
             pnlArchiveChip.Visible = count > 0;
 
             if (count == 0)
             {
                 lblAttentionText.Text = "No item reaches " + archiveDays.ToString() + " days in the next 7 days.";
-                lblAttentionText.Top = pnlArchiveChip.Top;
             }
             else
             {
@@ -159,7 +161,6 @@ namespace iFOUND
                     lblArchiveChip.Text = "1 item reaches " + archiveDays.ToString() + " days in the next 7 days";
                 else
                     lblArchiveChip.Text = count.ToString() + " items reach " + archiveDays.ToString() + " days in the next 7 days";
-                pnlArchiveChip.Height = lblArchiveChip.Height + 10;
 
                 // "A on Dec 5, B on Dec 6 and C on Dec 8."
                 string names = "";
@@ -178,12 +179,39 @@ namespace iFOUND
                     lblAttentionText.Text = names + ". Check it before it moves to the archive.";
                 else
                     lblAttentionText.Text = names + ". Check them before they move to the archive.";
+            }
+            LayoutSideCards();
+        }
+
+        // The text in the two cards on the right wraps at the card's width, and the cards stack
+        private void LayoutSideCards()
+        {
+            int howPadding = pnlHowWeCount.Height - lblHowText.Bottom;
+            lblArchiveChip.MaximumSize = new Size(pnlArchiveChip.Width - lblArchiveChip.Left, 0);
+            lblAttentionText.MaximumSize = new Size(pnlAttention.Width - lblAttentionText.Left - 20, 0);
+            lblHowText.MaximumSize = new Size(pnlHowWeCount.Width - lblHowText.Left - 16, 0);
+
+            if (nearArchiveCount == 0)
+            {
+                lblAttentionText.Top = pnlArchiveChip.Top;
+            }
+            else
+            {
+                pnlArchiveChip.Height = lblArchiveChip.Height + 10;
+                iconArchive.Top = (pnlArchiveChip.Height - iconArchive.Height) / 2 + 1;
                 lblAttentionText.Top = pnlArchiveChip.Bottom + 10;
             }
-
             btnSeeItems.Top = lblAttentionText.Bottom + 10;
             pnlAttention.Height = btnSeeItems.Bottom + 16;
             pnlHowWeCount.Top = pnlAttention.Bottom + 16;
+            pnlHowWeCount.Height = lblHowText.Bottom + howPadding;
+        }
+
+        private void ReportsForm_Resize(object sender, EventArgs e)
+        {
+            btnPrint.Left = btnSavePdf.Left - 10 - btnPrint.Width;
+            if (nearArchiveCount >= 0)
+                LayoutSideCards();
         }
 
         private void cboPeriod_SelectedIndexChanged(object sender, EventArgs e)

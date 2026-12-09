@@ -63,6 +63,7 @@
             //
             // lblAge
             //
+            this.lblAge.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblAge.BackRole = iFOUND.UI.ColorRole.Yellow;
             this.lblAge.CornerRadius = 4;
             this.lblAge.Font = new System.Drawing.Font("Rubik SemiBold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -77,6 +78,8 @@
             //
             // lblItem
             //
+            this.lblItem.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblItem.AutoEllipsis = true;
             this.lblItem.Font = new System.Drawing.Font("Nunito Sans", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblItem.ForeRole = iFOUND.UI.ColorRole.Ink2;

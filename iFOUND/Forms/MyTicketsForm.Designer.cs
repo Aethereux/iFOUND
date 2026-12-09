@@ -90,7 +90,6 @@ namespace iFOUND
             this.pnlList.Controls.Add(this.lblNoResults);
             this.pnlList.Controls.Add(this.pnlClaims);
             this.pnlList.Controls.Add(this.pnlListFooter);
-            this.pnlList.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlList.Location = new System.Drawing.Point(0, 0);
             this.pnlList.Name = "pnlList";
             this.pnlList.Size = new System.Drawing.Size(340, 768);
@@ -157,7 +156,7 @@ namespace iFOUND
             //
             this.cboStatus.ItemHeight = 34;
             this.cboStatus.Items.AddRange(new object[] {
-            "Everything",
+            "All",
             "Under review",
             "Ready for pickup",
             "Returned",
@@ -182,6 +181,9 @@ namespace iFOUND
             //
             // pnlClaims
             //
+            this.pnlClaims.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlClaims.AutoScroll = true;
             this.pnlClaims.Location = new System.Drawing.Point(0, 187);
             this.pnlClaims.Name = "pnlClaims";
@@ -190,6 +192,8 @@ namespace iFOUND
             //
             // pnlListFooter
             //
+            this.pnlListFooter.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlListFooter.BorderRole = iFOUND.UI.ColorRole.Line;
             this.pnlListFooter.BorderSides = iFOUND.Controls.BorderSides.Top;
             this.pnlListFooter.Controls.Add(this.icoFooterInfo);

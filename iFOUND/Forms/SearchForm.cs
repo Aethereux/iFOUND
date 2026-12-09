@@ -44,6 +44,11 @@ namespace iFOUND
             txtBoxSearch.SelectionStart = txtBoxSearch.Text.Length;
         }
 
+        public override bool LaysOutOwnWidth
+        {
+            get { return true; }
+        }
+
         public override void RefreshPage()
         {
             if (currentText.Length > 0)

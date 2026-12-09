@@ -560,6 +560,7 @@
             this.Controls.Add(this.lblContext);
             this.Name = "ReportsForm";
             this.Text = "Statistics";
+            this.Resize += new System.EventHandler(this.ReportsForm_Resize);
             this.pnlLogged.ResumeLayout(false);
             this.pnlLogged.PerformLayout();
             this.pnlReturned.ResumeLayout(false);

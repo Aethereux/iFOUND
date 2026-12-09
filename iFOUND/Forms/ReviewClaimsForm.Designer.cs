@@ -205,6 +205,9 @@
             //
             // pnlQueueClip
             //
+            this.pnlQueueClip.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlQueueClip.Controls.Add(this.pnlQueueList);
             this.pnlQueueClip.Location = new System.Drawing.Point(0, 214);
             this.pnlQueueClip.Name = "pnlQueueClip";
@@ -220,6 +223,8 @@
             //
             // pnlQueueBottomLine
             //
+            this.pnlQueueBottomLine.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlQueueBottomLine.BackRole = iFOUND.UI.ColorRole.Line;
             this.pnlQueueBottomLine.Location = new System.Drawing.Point(0, 725);
             this.pnlQueueBottomLine.Name = "pnlQueueBottomLine";
@@ -228,6 +233,7 @@
             //
             // lblQueueFooter
             //
+            this.lblQueueFooter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.lblQueueFooter.AutoSize = true;
             this.lblQueueFooter.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblQueueFooter.ForeRole = iFOUND.UI.ColorRole.Ink2;
@@ -432,6 +438,7 @@
             //
             // lblHowKey
             //
+            this.lblHowKey.AutoSize = true;
             this.lblHowKey.ForeRole = iFOUND.UI.ColorRole.Ink2;
             this.lblHowKey.Location = new System.Drawing.Point(16, 121);
             this.lblHowKey.Name = "lblHowKey";
@@ -677,6 +684,8 @@
             //
             // pnlFooterLine
             //
+            this.pnlFooterLine.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlFooterLine.BackRole = iFOUND.UI.ColorRole.Line;
             this.pnlFooterLine.Location = new System.Drawing.Point(24, 697);
             this.pnlFooterLine.Name = "pnlFooterLine";
@@ -685,17 +694,20 @@
             //
             // lblFooterHint
             //
-            this.lblFooterHint.Font = new System.Drawing.Font("Nunito Sans", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblFooterHint.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.lblFooterHint.Font =new System.Drawing.Font("Nunito Sans", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblFooterHint.ForeRole = iFOUND.UI.ColorRole.Ink2;
             this.lblFooterHint.Location = new System.Drawing.Point(24, 712);
             this.lblFooterHint.Name = "lblFooterHint";
             this.lblFooterHint.Size = new System.Drawing.Size(370, 38);
             this.lblFooterHint.TabIndex = 10;
             this.lblFooterHint.Text = "Approving gives the student a claim ticket. Other claims on this item go on hold.";
+            this.lblFooterHint.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // btnDecline
             //
-            this.btnDecline.Icon = iFOUND.UI.FaIcon.Xmark;
+            this.btnDecline.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnDecline.Icon =iFOUND.UI.FaIcon.Xmark;
             this.btnDecline.Kind = iFOUND.Controls.ButtonKind.Decline;
             this.btnDecline.Location = new System.Drawing.Point(595, 710);
             this.btnDecline.Name = "btnDecline";
@@ -706,7 +718,8 @@
             //
             // btnAskProof
             //
-            this.btnAskProof.Font = new System.Drawing.Font("Rubik Medium", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnAskProof.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAskProof.Font =new System.Drawing.Font("Rubik Medium", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.btnAskProof.Icon = iFOUND.UI.FaIcon.CircleQuestion;
             this.btnAskProof.Kind = iFOUND.Controls.ButtonKind.Neutral;
             this.btnAskProof.Location = new System.Drawing.Point(404, 710);
@@ -718,7 +731,8 @@
             //
             // btnApprove
             //
-            this.btnApprove.Icon = iFOUND.UI.FaIcon.Check;
+            this.btnApprove.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnApprove.Icon =iFOUND.UI.FaIcon.Check;
             this.btnApprove.Kind = iFOUND.Controls.ButtonKind.Approve;
             this.btnApprove.Location = new System.Drawing.Point(748, 710);
             this.btnApprove.Name = "btnApprove";
@@ -743,6 +757,7 @@
             this.Controls.Add(this.pnlQueue);
             this.Name = "ReviewClaimsForm";
             this.Text = "Claims to review";
+            this.Resize += new System.EventHandler(this.ReviewClaimsForm_Resize);
             this.pnlQueue.ResumeLayout(false);
             this.pnlQueue.PerformLayout();
             this.pnlQueueClip.ResumeLayout(false);

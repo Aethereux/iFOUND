@@ -50,6 +50,8 @@ namespace iFOUND.Controls
             //
             // lblItemName
             //
+            this.lblItemName.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblItemName.AutoEllipsis = true;
             this.lblItemName.Font = new System.Drawing.Font("Nunito Sans", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.lblItemName.Location = new System.Drawing.Point(16, 11);
@@ -60,6 +62,8 @@ namespace iFOUND.Controls
             //
             // lblDetails
             //
+            this.lblDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDetails.AutoEllipsis = true;
             this.lblDetails.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDetails.ForeRole = iFOUND.UI.ColorRole.Ink2;
@@ -71,7 +75,8 @@ namespace iFOUND.Controls
             //
             // btnReceive
             //
-            this.btnReceive.Font = new System.Drawing.Font("Rubik SemiBold", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnReceive.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnReceive.Font =new System.Drawing.Font("Rubik SemiBold", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.btnReceive.Icon = iFOUND.UI.FaIcon.BoxOpen;
             this.btnReceive.IconGap = 6;
             this.btnReceive.IconSize = 13F;

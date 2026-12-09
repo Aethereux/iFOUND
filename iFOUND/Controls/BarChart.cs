@@ -203,8 +203,10 @@ namespace iFOUND.Controls
             Font rankFont = AppFonts.Get(AppFonts.RubikSemiBold, 13f);
             Font labelFont = AppFonts.Get(AppFonts.Nunito, 14f);
             Font valueFont = AppFonts.Get(AppFonts.RubikSemiBold, 14f);
+            // The track is a quarter of the width, at least 100px as in the design
+            int trackWidth = Math.Max(100, bounds.Width / 4);
             int valueLeft = bounds.Right - 24;
-            int trackLeft = valueLeft - 12 - 100;
+            int trackLeft = valueLeft - 12 - trackWidth;
 
             for (int i = 0; i < rows; i++)
             {
@@ -223,9 +225,9 @@ namespace iFOUND.Controls
                 TextRenderer.DrawText(g, row[labelColumn].ToString(), labelFont, new Rectangle(bounds.X + 34, top, trackLeft - bounds.X - 46, rowHeight), p.Ink,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
-                RectangleF track = new RectangleF(trackLeft, top + (rowHeight - 8) / 2f, 100, 8);
+                RectangleF track = new RectangleF(trackLeft, top + (rowHeight - 8) / 2f, trackWidth, 8);
                 FillBar(g, track, p.Surface2, true);
-                FillBar(g, new RectangleF(track.X, track.Y, 100f * value / max, 8), p.Get(barRole), true);
+                FillBar(g, new RectangleF(track.X, track.Y, (float)trackWidth * value / max, 8), p.Get(barRole), true);
 
                 TextRenderer.DrawText(g, value.ToString(), valueFont, new Rectangle(valueLeft, top, 24, rowHeight), p.Ink,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Right | TextFormatFlags.NoPadding);

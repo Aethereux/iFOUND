@@ -44,6 +44,9 @@ namespace iFOUND
 
         public object StartData { get; set; }
 
+        // True right after the user signs in, so the window greets them once
+        public bool ShowLoginMessage { get; set; }
+
         private void MainForm_Load(object sender, EventArgs e)
         {
             User user = Session.CurrentUser;
@@ -64,6 +67,15 @@ namespace iFOUND
                 ShowPage(Pages.HomeFor(user), null);
 
             tmrReload.Start();
+        }
+
+        private void MainForm_Shown(object sender, EventArgs e)
+        {
+            if (!ShowLoginMessage)
+                return;
+            LoginToast toast = new LoginToast();
+            toast.Message = "Welcome, " + Session.CurrentUser.FullName + ".";
+            toast.ShowIn(this);
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -113,6 +125,7 @@ namespace iFOUND
             }
 
             page.TopLevel = false;
+            page.StartResponsiveLayout();
             page.Dock = DockStyle.Fill;
             page.NavigateRequested += page_NavigateRequested;
             pnlContent.Controls.Add(page);
@@ -180,6 +193,9 @@ namespace iFOUND
 
         private void navRail_SignOutClicked(object sender, EventArgs e)
         {
+            if (MessageBox.Show(this, "Log out of iFOUND?\n\nAnything you haven't saved on this page will be lost.",
+                    "Log out", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
             SignedOut = true;
             Close();
         }

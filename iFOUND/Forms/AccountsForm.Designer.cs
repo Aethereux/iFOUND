@@ -651,6 +651,7 @@ namespace iFOUND
             this.Controls.Add(this.pnlList);
             this.Name = "AccountsForm";
             this.Text = "Accounts";
+            this.Resize += new System.EventHandler(this.AccountsForm_Resize);
             this.pnlList.ResumeLayout(false);
             this.pnlRows.ResumeLayout(false);
             this.pnlListHeader.ResumeLayout(false);

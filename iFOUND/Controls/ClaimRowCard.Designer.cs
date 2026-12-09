@@ -63,6 +63,7 @@ namespace iFOUND.Controls
             //
             // tagStatus
             //
+            this.tagStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.tagStatus.Location = new System.Drawing.Point(209, 12);
             this.tagStatus.Name = "tagStatus";
             this.tagStatus.Size = new System.Drawing.Size(114, 20);

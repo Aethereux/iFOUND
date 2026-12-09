@@ -72,6 +72,8 @@
             //
             // lblDetails
             //
+            this.lblDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDetails.AutoEllipsis = true;
             this.lblDetails.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDetails.ForeRole = iFOUND.UI.ColorRole.Ink2;
@@ -83,7 +85,8 @@
             //
             // btnGiveBack
             //
-            this.btnGiveBack.Font = new System.Drawing.Font("Rubik SemiBold", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnGiveBack.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnGiveBack.Font =new System.Drawing.Font("Rubik SemiBold", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.btnGiveBack.Icon = iFOUND.UI.FaIcon.HandHoldingHeart;
             this.btnGiveBack.IconGap = 6;
             this.btnGiveBack.IconSize = 13F;

@@ -25,10 +25,89 @@ namespace iFOUND
         // Where the staff's second button goes (an item or a claim)
         private string openPageKey;
         private string openPageData;
+        // The button the action hint sits after
+        private ActionButton hintAfter;
+
+        // Designer sizes, so a bigger window keeps the photos' shape and the cancel bar at the bottom
+        private Size designSize;
+        private Size designPhotoSize;
+        private int designCancelBarTop;
+        private int photoGrowth;
+        private Control[] boxIcons;
+        private int[] boxIconLefts;
+        private int[] boxWidths;
+        private Control[] boxContent;
+        private int[] boxContentTops;
 
         public MyReportsForm()
         {
             InitializeComponent();
+
+            designSize = ClientSize;
+            designPhotoSize = pnlNoPhoto.Size;
+            designCancelBarTop = pnlCancelBar.Top;
+            boxIcons = new Control[] { icoNoPhoto, icoCamera, icoNoMatch };
+            boxIconLefts = new int[boxIcons.Length];
+            boxWidths = new int[boxIcons.Length];
+            for (int i = 0; i < boxIcons.Length; i++)
+            {
+                boxIconLefts[i] = boxIcons[i].Left;
+                boxWidths[i] = boxIcons[i].Parent.Width;
+            }
+            boxContent = new Control[] { icoNoPhoto, lblNoPhoto, icoCamera, lblItemPhoto, icoNoMatch, lblNoMatchTitle, lblNoMatchMessage };
+            boxContentTops = new int[boxContent.Length];
+            for (int i = 0; i < boxContent.Length; i++)
+                boxContentTops[i] = boxContent[i].Top;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (boxContent != null)
+                FitToWindow();
+        }
+
+        // Runs after the page has been widened to the window
+        private void FitToWindow()
+        {
+            pnlCancelBar.Top = designCancelBarTop + Math.Max(0, ClientSize.Height - designSize.Height);
+
+            // Wider photos get taller too, so the details under them move down
+            int growth = pnlNoPhoto.Width * designPhotoSize.Height / designPhotoSize.Width - designPhotoSize.Height;
+            int change = growth - photoGrowth;
+            if (change != 0)
+            {
+                MoveDown(pnlYours, pnlNoPhoto.Bottom, change);
+                MoveDown(pnlTurnedIn, pnlItemPhoto.Bottom, change);
+                foreach (Control control in new Control[] { pnlNoPhoto, picYours, pnlItemPhoto, picMatch, pnlYours, pnlTurnedIn, pnlNoMatch })
+                    control.Height += change;
+                pnlActions.Top += change;
+                photoGrowth = growth;
+            }
+            for (int i = 0; i < boxIcons.Length; i++)
+                boxIcons[i].Left = boxIconLefts[i] + (boxIcons[i].Parent.Width - boxWidths[i]) / 2;
+            for (int i = 0; i < boxContent.Length; i++)
+                boxContent[i].Top = boxContentTops[i] + photoGrowth / 2;
+
+            // The page layout puts back the designer widths, so whatever is sized to its text is sized again
+            tagMatchStatus.Text = tagMatchStatus.Text;
+            if (reports != null)
+            {
+                foreach (Chip chip in new Chip[] { chipAll, chipNotTurnedIn, chipLost, chipFound })
+                    SizeChip(chip);
+            }
+            PlaceChips();
+            SizeReportList();
+            LayoutActions();
+        }
+
+        private static void MoveDown(Control panel, int below, int change)
+        {
+            foreach (Control control in panel.Controls)
+            {
+                if (control.Top >= below)
+                    control.Top += change;
+            }
         }
 
         public override string RailKey
@@ -115,27 +194,43 @@ namespace iFOUND
                 SetChip(chipNotTurnedIn, "Not turned in " + notTurnedIn.ToString());
                 SetChip(chipLost, "Lost " + lost.ToString());
                 SetChip(chipFound, "Found " + found.ToString());
+            }
+            else
+            {
+                SetChip(chipAll, "All " + reports.Rows.Count.ToString());
+                SetChip(chipLost, "I lost " + lost.ToString());
+                SetChip(chipFound, "I found " + found.ToString());
+            }
+            PlaceChips();
+            DisplayReports();
+        }
+
+        private void PlaceChips()
+        {
+            if (staff)
+            {
                 chipNotTurnedIn.Left = chipAll.Right + 6;
                 chipLost.Left = chipNotTurnedIn.Right + 6;
             }
             else
             {
-                SetChip(chipAll, "Everything " + reports.Rows.Count.ToString());
-                SetChip(chipLost, "I lost " + lost.ToString());
-                SetChip(chipFound, "I found " + found.ToString());
                 chipLost.Left = chipAll.Right + 6;
             }
             chipFound.Left = chipLost.Right + 6;
-            DisplayReports();
         }
 
         private void SetChip(Chip chip, string text)
         {
             chip.Text = text;
-            // The staff have four chips on the same line, so theirs are a little tighter
+            SizeChip(chip);
+        }
+
+        // The staff have four chips on the same line, so theirs are a little tighter
+        private void SizeChip(Chip chip)
+        {
             int padding = staff ? 20 : 27;
             using (Graphics g = chip.CreateGraphics())
-                chip.Width = TextRenderer.MeasureText(g, text, chip.Font, Size.Empty, TextFormatFlags.NoPadding).Width + padding;
+                chip.Width = TextRenderer.MeasureText(g, chip.Text, chip.Font, Size.Empty, TextFormatFlags.NoPadding).Width + padding;
         }
 
         private void DisplayReports()
@@ -170,22 +265,30 @@ namespace iFOUND
                 card.SetTag(TagText(row, out colors), colors);
                 card.Selected = selectedReport != null && card.ReportNumber == selectedReport["ReportNumber"].ToString();
                 card.Location = new Point(0, y);
+                card.Width = txtBoxSearch.Width - 1;
                 card.Click += new EventHandler(card_Click);
                 pnlReports.Controls.Add(card);
                 y += card.Height + 8;
             }
-            // A long list gets a scroll bar; it goes in the margin on the right so the cards keep their width
-            // and the list never scrolls sideways
-            int cardWidth = pnlReports.Controls.Count > 0 ? pnlReports.Controls[0].Width : 0;
-            if (y > pnlReports.Height)
-                pnlReports.Width = Math.Min(pnlList.Width - pnlReports.Left, cardWidth + SystemInformation.VerticalScrollBarWidth);
-            else
-                pnlReports.Width = txtBoxSearch.Width;
+            SizeReportList();
             pnlReports.ResumeLayout();
             Theme.ApplyScrollBars(pnlReports);
             lblNoResults.Visible = pnlReports.Controls.Count == 0 && (search.Length > 0 || onlyNotTurnedIn);
             lblNoResults.Text = search.Length > 0 ? "No reports match your search." : "Every found report was turned in.";
             pnlReports.Visible = !lblNoResults.Visible;
+        }
+
+        // A long list gets a scroll bar; it goes in the margin on the right so the cards keep their width
+        // and the list never scrolls sideways
+        private void SizeReportList()
+        {
+            int y = 0;
+            foreach (Control card in pnlReports.Controls)
+                y += card.Height + 8;
+            if (y > pnlReports.Height)
+                pnlReports.Width = Math.Min(pnlList.Width - pnlReports.Left, txtBoxSearch.Width - 1 + SystemInformation.VerticalScrollBarWidth);
+            else
+                pnlReports.Width = txtBoxSearch.Width;
         }
 
         private void card_Click(object sender, EventArgs e)
@@ -325,7 +428,8 @@ namespace iFOUND
             btnThisIsMine.Visible = suggested;
             btnNotMine.Visible = suggested;
             btnSeeClaim.Visible = !suggested;
-            lblActionHint.Left = suggested ? btnThisIsMine.Right + 10 : btnSeeClaim.Right + 10;
+            hintAfter = suggested ? btnThisIsMine : btnSeeClaim;
+            LayoutActions();
             lblActionHint.Text = suggested
                 ? "“This is mine” starts a claim. You’ll answer a few questions to prove it."
                 : "Claim " + row["ClaimNumber"].ToString() + " " + ClaimWords(claimStatus) + ".";
@@ -392,7 +496,6 @@ namespace iFOUND
             if (!lost && status == "NotTurnedIn")
             {
                 SetButton(btnThisIsMine, "Receive and log it", FaIcon.BoxOpen);
-                btnThisIsMine.Left = 0;
                 btnThisIsMine.Visible = true;
                 lblActionHint.Text = "Use this when " + firstName + " brings it to the desk. You choose its locker next.";
             }
@@ -422,16 +525,36 @@ namespace iFOUND
 
             btnSeeClaim.Visible = openPageKey != null;
             pnlActions.Visible = btnThisIsMine.Visible || btnSeeClaim.Visible;
-            lblActionHint.Left = (btnThisIsMine.Visible ? btnThisIsMine.Right : btnSeeClaim.Right) + 10;
+            hintAfter = btnThisIsMine.Visible ? btnThisIsMine : btnSeeClaim;
+            LayoutActions();
             lblActionHint.Width = pnlActions.Width - lblActionHint.Left;
+        }
+
+        // The buttons start at the left; the hint follows the last one
+        private void LayoutActions()
+        {
+            // The staff's buttons are sized to their text
+            if (staff)
+            {
+                FitButton(btnThisIsMine);
+                FitButton(btnSeeClaim);
+            }
+            btnThisIsMine.Left = staff ? 0 : btnNotMine.Right + 10;
+            if (hintAfter != null)
+                lblActionHint.Left = hintAfter.Right + 10;
         }
 
         private static void SetButton(ActionButton button, string text, FaIcon icon)
         {
             button.Text = text;
             button.Icon = icon;
+            FitButton(button);
+        }
+
+        private static void FitButton(ActionButton button)
+        {
             using (Graphics g = button.CreateGraphics())
-                button.Width = TextRenderer.MeasureText(g, text, button.Font, Size.Empty, TextFormatFlags.NoPadding).Width + 58;
+                button.Width = TextRenderer.MeasureText(g, button.Text, button.Font, Size.Empty, TextFormatFlags.NoPadding).Width + 58;
         }
 
         private void DisplayMatch()

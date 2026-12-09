@@ -44,6 +44,11 @@ namespace iFOUND
             get { return true; }
         }
 
+        public override bool LaysOutOwnWidth
+        {
+            get { return true; }
+        }
+
         public override void RefreshPage()
         {
             User user = Session.CurrentUser;

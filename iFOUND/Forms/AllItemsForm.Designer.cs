@@ -453,6 +453,8 @@
             //
             // lblKeptIn
             //
+            this.lblKeptIn.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblKeptIn.AutoEllipsis = true;
             this.lblKeptIn.Font = new System.Drawing.Font("Rubik SemiBold", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblKeptIn.Location = new System.Drawing.Point(15, 29);
@@ -485,6 +487,8 @@
             //
             // lblFoundAt
             //
+            this.lblFoundAt.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblFoundAt.AutoEllipsis = true;
             this.lblFoundAt.Font = new System.Drawing.Font("Rubik SemiBold", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblFoundAt.Location = new System.Drawing.Point(15, 29);
@@ -517,6 +521,8 @@
             //
             // lblDays
             //
+            this.lblDays.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDays.AutoEllipsis = true;
             this.lblDays.Font = new System.Drawing.Font("Rubik SemiBold", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDays.Location = new System.Drawing.Point(15, 29);
@@ -599,6 +605,8 @@
             //
             // pnlFooterLine
             //
+            this.pnlFooterLine.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlFooterLine.BackRole = iFOUND.UI.ColorRole.Line;
             this.pnlFooterLine.Location = new System.Drawing.Point(24, 677);
             this.pnlFooterLine.Name = "pnlFooterLine";
@@ -607,6 +615,7 @@
             //
             // btnEdit
             //
+            this.btnEdit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.btnEdit.Icon = iFOUND.UI.FaIcon.Pen;
             this.btnEdit.Location = new System.Drawing.Point(24, 690);
             this.btnEdit.Name = "btnEdit";
@@ -617,7 +626,8 @@
             //
             // btnPrintTag
             //
-            this.btnPrintTag.Font = new System.Drawing.Font("Rubik Medium", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnPrintTag.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnPrintTag.Font =new System.Drawing.Font("Rubik Medium", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.btnPrintTag.Icon = iFOUND.UI.FaIcon.Print;
             this.btnPrintTag.Kind = iFOUND.Controls.ButtonKind.Neutral;
             this.btnPrintTag.Location = new System.Drawing.Point(169, 690);
@@ -629,7 +639,8 @@
             //
             // btnArchive
             //
-            this.btnArchive.Font = new System.Drawing.Font("Rubik Medium", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnArchive.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnArchive.Font =new System.Drawing.Font("Rubik Medium", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.btnArchive.Icon = iFOUND.UI.FaIcon.BoxArchive;
             this.btnArchive.Kind = iFOUND.Controls.ButtonKind.Neutral;
             this.btnArchive.Location = new System.Drawing.Point(338, 690);
@@ -641,7 +652,8 @@
             //
             // btnGiveBack
             //
-            this.btnGiveBack.Icon = iFOUND.UI.FaIcon.HandHolding;
+            this.btnGiveBack.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnGiveBack.Icon =iFOUND.UI.FaIcon.HandHolding;
             this.btnGiveBack.Kind = iFOUND.Controls.ButtonKind.Decline;
             this.btnGiveBack.Location = new System.Drawing.Point(615, 690);
             this.btnGiveBack.Name = "btnGiveBack";
@@ -652,7 +664,8 @@
             //
             // lblGiveBackHint
             //
-            this.lblGiveBackHint.Font = new System.Drawing.Font("Nunito Sans", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblGiveBackHint.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblGiveBackHint.Font =new System.Drawing.Font("Nunito Sans", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblGiveBackHint.ForeRole = iFOUND.UI.ColorRole.Ink2;
             this.lblGiveBackHint.Location = new System.Drawing.Point(546, 736);
             this.lblGiveBackHint.Name = "lblGiveBackHint";
@@ -685,6 +698,7 @@
             this.Controls.Add(this.pnlList);
             this.Name = "AllItemsForm";
             this.Text = "All items";
+            this.Resize += new System.EventHandler(this.AllItemsForm_Resize);
             this.pnlList.ResumeLayout(false);
             this.pnlList.PerformLayout();
             this.pnlItemsClip.ResumeLayout(false);

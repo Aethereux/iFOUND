@@ -83,6 +83,7 @@ namespace iFOUND
                 }
 
                 MainForm mainForm = new MainForm();
+                mainForm.ShowLoginMessage = true;
                 Application.Run(mainForm);
                 if (!mainForm.SignedOut)
                     return;

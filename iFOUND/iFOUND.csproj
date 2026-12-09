@@ -127,6 +127,12 @@
     <Compile Include="Controls\ItemListRow.Designer.cs">
       <DependentUpon>ItemListRow.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\LoginToast.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\LoginToast.Designer.cs">
+      <DependentUpon>LoginToast.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\ListChip.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -376,6 +382,12 @@
     <Compile Include="Forms\SettingsForm.Designer.cs">
       <DependentUpon>SettingsForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\TermsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\TermsDialog.Designer.cs">
+      <DependentUpon>TermsDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\SignInForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -396,6 +408,7 @@
     <Compile Include="Session.cs" />
     <Compile Include="UI\AppFonts.cs" />
     <Compile Include="UI\BundledFonts.cs" />
+    <Compile Include="UI\ResponsiveLayout.cs" />
     <Compile Include="UI\ColorRole.cs" />
     <Compile Include="UI\DialogHost.cs" />
     <Compile Include="UI\FaIcon.cs" />

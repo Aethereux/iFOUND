@@ -231,12 +231,38 @@ namespace iFOUND
                 btnDeactivate.Kind = ButtonKind.ApproveOutline;
                 btnDeactivate.Icon = FaIcon.UserCheck;
             }
-            btnDeactivate.Width = TextRenderer.MeasureText(btnDeactivate.Text, btnDeactivate.Font).Width + 52;
+            FitDeactivateButton();
             // You can't turn off your own account
             btnDeactivate.Visible = userID != Session.CurrentUser.UserID;
 
             btnSave.Text = "Save changes";
             btnSave.Icon = FaIcon.FloppyDisk;
+        }
+
+        private void FitDeactivateButton()
+        {
+            btnDeactivate.Width = TextRenderer.MeasureText(btnDeactivate.Text, btnDeactivate.Font).Width + 52;
+        }
+
+        // A bigger window widens every column. The name stays beside its avatar, Cancel beside Save,
+        // the footer at the bottom, and the cards as wide as the list.
+        private void AccountsForm_Resize(object sender, EventArgs e)
+        {
+            lblAccountName.Left = lblAvatar.Right + 14;
+            lblAccountStatus.Left = lblAccountName.Left;
+            pnlFooter.Top = ClientSize.Height - pnlFooter.Height;
+            btnCancel.Left = btnSave.Left - 10 - btnCancel.Width;
+            FitDeactivateButton();
+            LayoutChips();
+
+            foreach (Control c in pnlRows.Controls)
+            {
+                AccountRowCard card = c as AccountRowCard;
+                if (card != null)
+                    card.Width = pnlRows.ClientSize.Width;
+            }
+            if (btnShowMore.Visible)
+                btnShowMore.Width = pnlRows.ClientSize.Width - 32;
         }
 
         private void StartCreate()

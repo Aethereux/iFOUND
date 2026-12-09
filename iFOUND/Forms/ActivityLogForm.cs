@@ -27,9 +27,22 @@ namespace iFOUND
         private ToolStripDropDown dropDates;
         private MonthCalendar calDates;
 
+        private int designHeight;
+        private int tableGap;
+        private int filterGap;
+        private int whoWidth;
+        private int whatWidth;
+        private int datesWidth;
+
         public ActivityLogForm()
         {
             InitializeComponent();
+            designHeight = ClientSize.Height;
+            tableGap = ClientSize.Height - pnlTable.Bottom;
+            filterGap = cboWho.Left - txtBoxSearch.Right;
+            whoWidth = cboWho.Width;
+            whatWidth = cboWhat.Width;
+            datesWidth = txtBoxDates.Width;
             cboWhat.SelectedIndex = 0;
             txtBoxDates.TextBox.Click += new EventHandler(txtBoxDates_Click);
         }
@@ -172,8 +185,7 @@ namespace iFOUND
                 lblShowing.Text = "Showing " + (first + 1).ToString() + "–" + last.ToString() + " of " + total.ToString();
 
             lblPage.Text = "Page " + (pageIndex + 1).ToString() + " of " + pageCount.ToString();
-            lblPage.Left = btnNext.Left - 10 - TextWidth(lblPage);
-            btnPrevious.Left = lblPage.Left - 10 - btnPrevious.Width;
+            LayoutPager();
             btnPrevious.Enabled = pageIndex > 0;
             btnNext.Enabled = pageIndex < pageCount - 1;
 
@@ -184,6 +196,36 @@ namespace iFOUND
                 txtBoxDates.Text = FormatRange(Convert.ToDateTime(activity.Rows[last - 1]["LogDate"]), Convert.ToDateTime(activity.Rows[first]["LogDate"]));
             else
                 txtBoxDates.Text = "All dates";
+        }
+
+        private void LayoutPager()
+        {
+            lblPage.Left = btnNext.Left - 10 - TextWidth(lblPage);
+            btnPrevious.Left = lblPage.Left - 10 - btnPrevious.Width;
+        }
+
+        private void ActivityLogForm_Resize(object sender, EventArgs e)
+        {
+            // The table takes the extra height and the footer stays under it
+            pnlTable.Height = Math.Max(ClientSize.Height, designHeight) - tableGap - pnlTable.Top;
+            pnlFooterLine.Top = pnlTable.Bottom + 14;
+            lblShowing.Top = pnlFooterLine.Top + 22;
+            lblPage.Top = pnlFooterLine.Top + 22;
+            btnPrevious.Top = pnlFooterLine.Top + 11;
+            btnNext.Top = pnlFooterLine.Top + 11;
+            LayoutPager();
+
+            // The filters keep their size next to Save as CSV and the search box takes the rest
+            txtBoxDates.SetBounds(btnSaveCsv.Left - filterGap - datesWidth, txtBoxDates.Top, datesWidth, txtBoxDates.Height);
+            cboWhat.SetBounds(txtBoxDates.Left - filterGap - whatWidth, cboWhat.Top, whatWidth, cboWhat.Height);
+            cboWho.SetBounds(cboWhat.Left - filterGap - whoWidth, cboWho.Top, whoWidth, cboWho.Height);
+            lblDates.Left = txtBoxDates.Left;
+            lblWhat.Left = cboWhat.Left;
+            lblWho.Left = cboWho.Left;
+            if (Session.IsAdmin)
+                txtBoxSearch.Width = cboWho.Left - filterGap - txtBoxSearch.Left;
+            else
+                txtBoxSearch.Width = cboWho.Right - txtBoxSearch.Left;
         }
 
         // The log keeps extra facts after " - " (and the reason of an override after ". Reason: ").

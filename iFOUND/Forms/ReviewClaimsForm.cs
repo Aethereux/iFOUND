@@ -17,6 +17,7 @@ namespace iFOUND
         private DataTable queue = null;
         private DataTable claimsOnItem = null;
         private bool loading = false;
+        private bool footerHasButtons = true;
 
         public ReviewClaimsForm()
         {
@@ -282,9 +283,46 @@ namespace iFOUND
                 lblFooterHint.Text = "Declined. Reason: " + claim["DeclineReason"].ToString();
             else
                 lblFooterHint.Text = "This claim was approved.";
-            lblFooterHint.Width = isOpen ? 370 : 882;
+            footerHasButtons = isOpen;
+            LayoutFooter();
 
             LayoutDetail(showBanner, marksFailed);
+        }
+
+        // The three buttons stay together on the right; the hint takes the space before them
+        private void LayoutFooter()
+        {
+            btnApprove.Left = pnlFooterLine.Right - btnApprove.Width;
+            btnDecline.Left = btnApprove.Left - 10 - btnDecline.Width;
+            btnAskProof.Left = btnDecline.Left - 10 - btnAskProof.Width;
+            if (footerHasButtons)
+                lblFooterHint.Width = btnAskProof.Left - 10 - lblFooterHint.Left;
+            else
+                lblFooterHint.Width = pnlFooterLine.Width;
+        }
+
+        // The three filter chips share the width of the search box
+        private void LayoutChips()
+        {
+            int gap = 6;
+            int width = (txtBoxSearch.Width - 2 * gap) / 3;
+            chipWaiting.SetBounds(txtBoxSearch.Left, chipWaiting.Top, width, chipWaiting.Height);
+            chipApproved.SetBounds(chipWaiting.Right + gap, chipApproved.Top, txtBoxSearch.Width - 2 * width - 2 * gap, chipApproved.Height);
+            chipDeclined.SetBounds(chipApproved.Right + gap, chipDeclined.Top, width, chipDeclined.Height);
+        }
+
+        private void ReviewClaimsForm_Resize(object sender, EventArgs e)
+        {
+            LayoutChips();
+            LayoutFooter();
+            tagClaimStatus.Left = pnlDetail.Width - 24 - tagClaimStatus.Width;
+
+            // The list stays as tall as its rows, so the ones below the clip can still be scrolled to
+            int rowsBottom = 0;
+            foreach (Control row in pnlQueueList.Controls)
+                rowsBottom = Math.Max(rowsBottom, row.Bottom);
+            pnlQueueList.Height = Math.Max(pnlQueueClip.Height, rowsBottom);
+            ScrollQueue(0);
         }
 
         // Without the yellow banner the cards move up into its place, and without the

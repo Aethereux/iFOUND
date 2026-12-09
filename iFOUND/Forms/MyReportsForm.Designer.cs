@@ -114,7 +114,6 @@ namespace iFOUND
             this.pnlList.Controls.Add(this.chipNotTurnedIn);
             this.pnlList.Controls.Add(this.lblNoResults);
             this.pnlList.Controls.Add(this.pnlReports);
-            this.pnlList.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlList.Location = new System.Drawing.Point(0, 0);
             this.pnlList.Name = "pnlList";
             this.pnlList.Size = new System.Drawing.Size(360, 768);
@@ -162,7 +161,7 @@ namespace iFOUND
             this.chipAll.Selected = true;
             this.chipAll.Size = new System.Drawing.Size(102, 34);
             this.chipAll.TabIndex = 3;
-            this.chipAll.Text = "Everything 3";
+            this.chipAll.Text = "All 3";
             this.chipAll.SelectedChanged += new System.EventHandler(this.chip_SelectedChanged);
             //
             // chipLost
