@@ -26,6 +26,7 @@ namespace iFOUND.Controls
         private float borderWidth = 1f;
         private int cornerRadius = 0;
         private bool dashed = false;
+        private string photo = "";
 
         public ThemedPanel()
         {
@@ -81,6 +82,41 @@ namespace iFOUND.Controls
         {
             get { return base.BackColor; }
             set { base.BackColor = value; }
+        }
+
+        // A photo built in from the Images folder, e.g. "CampusPhoto.jpg". No .resx is needed,
+        // so a copy of the project downloaded from the internet still builds.
+        [Category("iFOUND"), DefaultValue("")]
+        public string Photo
+        {
+            get { return photo; }
+            set
+            {
+                photo = value ?? "";
+                base.BackgroundImage = LoadPhoto(photo);
+                Invalidate();
+            }
+        }
+
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public override Image BackgroundImage
+        {
+            get { return base.BackgroundImage; }
+            set { base.BackgroundImage = value; }
+        }
+
+        private static Image LoadPhoto(string fileName)
+        {
+            if (fileName.Length == 0)
+                return null;
+            using (System.IO.Stream stream = typeof(ThemedPanel).Assembly.GetManifestResourceStream("iFOUND.Images." + fileName))
+            {
+                if (stream == null)
+                    return null;
+                // Copy it so the image doesn't need the stream to stay open
+                using (Image image = Image.FromStream(stream))
+                    return new Bitmap(image);
+            }
         }
 
         private void Theme_ThemeChanged(object sender, EventArgs e)

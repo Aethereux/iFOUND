@@ -28,7 +28,6 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SignInForm));
             this.pnlHero = new iFOUND.Controls.ThemedPanel();
             this.pnlBadge = new iFOUND.Controls.ThemedPanel();
             this.logoMark = new iFOUND.Controls.LogoMark();
@@ -76,8 +75,8 @@
             //
             // pnlHero
             //
-            this.pnlHero.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("pnlHero.BackgroundImage")));
             this.pnlHero.BackRole = iFOUND.UI.ColorRole.HeroPhoto;
+            this.pnlHero.Photo = "CampusPhoto.jpg";
             this.pnlHero.Controls.Add(this.pnlBadge);
             this.pnlHero.Controls.Add(this.pnlHeroBottom);
             this.pnlHero.Dock = System.Windows.Forms.DockStyle.Fill;
