@@ -119,7 +119,7 @@ They are all `partial` parts of the same class, grouped by the screen that uses 
 | Stored procedures | `usp_LogItem`, `usp_SubmitClaim`, `usp_ApproveClaim`, `usp_GiveBack`, `usp_ArchiveItem`, `usp_RestoreItem`, `usp_RefreshItemReports`, `usp_RunMaintenance`, ... |
 | Transactions + TRY...CATCH | Each procedure that changes more than one table; class list import and Settings use `SqlTransaction` from C# |
 
-The diagrams are in `docs\diagrams` (open them with draw.io). The logo files are in `docs\assets`.
+The diagrams are in `docs\diagrams`, as PNG images and as draw.io files to edit. The logo files are in `docs\assets`.
 
 ## Fonts and icons
 

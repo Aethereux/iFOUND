@@ -38,6 +38,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ContactRules.cs" />
     <Compile Include="DbHelper.cs" />
     <Compile Include="Exceptions\InvalidInputException.cs" />
     <Compile Include="Models\User.cs" />

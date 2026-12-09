@@ -28,13 +28,11 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SignInForm));
             this.pnlHero = new iFOUND.Controls.ThemedPanel();
             this.pnlBadge = new iFOUND.Controls.ThemedPanel();
             this.logoMark = new iFOUND.Controls.LogoMark();
             this.lblBadge = new iFOUND.Controls.ThemedLabel();
-            this.icoPhoto = new iFOUND.Controls.IconBox();
-            this.lblPhotoTitle = new iFOUND.Controls.ThemedLabel();
-            this.lblPhotoText = new iFOUND.Controls.ThemedLabel();
             this.pnlHeroBottom = new iFOUND.Controls.ThemedPanel();
             this.lblBrandI = new iFOUND.Controls.ThemedLabel();
             this.lblBrandFound = new iFOUND.Controls.ThemedLabel();
@@ -78,11 +76,9 @@
             //
             // pnlHero
             //
+            this.pnlHero.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("pnlHero.BackgroundImage")));
             this.pnlHero.BackRole = iFOUND.UI.ColorRole.HeroPhoto;
             this.pnlHero.Controls.Add(this.pnlBadge);
-            this.pnlHero.Controls.Add(this.icoPhoto);
-            this.pnlHero.Controls.Add(this.lblPhotoTitle);
-            this.pnlHero.Controls.Add(this.lblPhotoText);
             this.pnlHero.Controls.Add(this.pnlHeroBottom);
             this.pnlHero.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlHero.Location = new System.Drawing.Point(0, 0);
@@ -118,42 +114,6 @@
             this.lblBadge.Size = new System.Drawing.Size(158, 22);
             this.lblBadge.TabIndex = 1;
             this.lblBadge.Text = "STI Lost & Found Office";
-            //
-            // icoPhoto
-            //
-            this.icoPhoto.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.icoPhoto.ForeRole = iFOUND.UI.ColorRole.HeroPhotoInk;
-            this.icoPhoto.Icon = iFOUND.UI.FaIcon.Image;
-            this.icoPhoto.IconSize = 40F;
-            this.icoPhoto.Location = new System.Drawing.Point(407, 229);
-            this.icoPhoto.Name = "icoPhoto";
-            this.icoPhoto.Size = new System.Drawing.Size(52, 52);
-            this.icoPhoto.TabIndex = 1;
-            //
-            // lblPhotoTitle
-            //
-            this.lblPhotoTitle.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.lblPhotoTitle.Font = new System.Drawing.Font("Rubik Medium", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblPhotoTitle.ForeRole = iFOUND.UI.ColorRole.HeroPhotoInk;
-            this.lblPhotoTitle.Location = new System.Drawing.Point(283, 279);
-            this.lblPhotoTitle.Name = "lblPhotoTitle";
-            this.lblPhotoTitle.Size = new System.Drawing.Size(300, 23);
-            this.lblPhotoTitle.TabIndex = 2;
-            this.lblPhotoTitle.Text = "Campus photo goes here";
-            this.lblPhotoTitle.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            //
-            // lblPhotoText
-            //
-            this.lblPhotoText.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.lblPhotoText.Font = new System.Drawing.Font("Nunito Sans", 13.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblPhotoText.ForeRole = iFOUND.UI.ColorRole.HeroPhotoInk;
-            this.lblPhotoText.LineHeight = 18.4F;
-            this.lblPhotoText.Location = new System.Drawing.Point(273, 306);
-            this.lblPhotoText.Name = "lblPhotoText";
-            this.lblPhotoText.Size = new System.Drawing.Size(320, 40);
-            this.lblPhotoText.TabIndex = 3;
-            this.lblPhotoText.Text = "For example, students at the Lost & Found desk, or the STI campus entrance";
-            this.lblPhotoText.TextAlign = System.Drawing.ContentAlignment.TopCenter;
             //
             // pnlHeroBottom
             //
@@ -417,7 +377,7 @@
             this.pnlActions.Controls.Add(this.lnkFirstSignIn);
             this.pnlActions.Location = new System.Drawing.Point(0, 253);
             this.pnlActions.Name = "pnlActions";
-            this.pnlActions.Size = new System.Drawing.Size(395, 175);
+            this.pnlActions.Size = new System.Drawing.Size(395, 135);
             this.pnlActions.TabIndex = 2;
             //
             // btnSignIn
@@ -448,16 +408,16 @@
             this.lblHelp.LineHeight = 19.6F;
             this.lblHelp.Location = new System.Drawing.Point(0, 76);
             this.lblHelp.Name = "lblHelp";
-            this.lblHelp.Size = new System.Drawing.Size(395, 60);
+            this.lblHelp.Size = new System.Drawing.Size(395, 20);
             this.lblHelp.TabIndex = 2;
-            this.lblHelp.Text = "No account yet? Accounts are made by the Lost & Found Office. Bring your school ID to get one. Forgot your password? The office can reset it.";
+            this.lblHelp.Text = "Forgot your password? The office can reset it.";
             //
             // lblDemo
             //
             this.lblDemo.AutoSize = true;
             this.lblDemo.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDemo.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDemo.Location = new System.Drawing.Point(0, 149);
+            this.lblDemo.Location = new System.Drawing.Point(0, 109);
             this.lblDemo.Name = "lblDemo";
             this.lblDemo.Size = new System.Drawing.Size(86, 18);
             this.lblDemo.TabIndex = 3;
@@ -469,7 +429,7 @@
             this.lnkAdmin.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkAdmin.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkAdmin.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkAdmin.Location = new System.Drawing.Point(91, 149);
+            this.lnkAdmin.Location = new System.Drawing.Point(91, 109);
             this.lnkAdmin.Name = "lnkAdmin";
             this.lnkAdmin.Size = new System.Drawing.Size(42, 18);
             this.lnkAdmin.TabIndex = 4;
@@ -481,7 +441,7 @@
             this.lblDot1.AutoSize = true;
             this.lblDot1.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDot1.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDot1.Location = new System.Drawing.Point(137, 149);
+            this.lblDot1.Location = new System.Drawing.Point(137, 109);
             this.lblDot1.Name = "lblDot1";
             this.lblDot1.Size = new System.Drawing.Size(5, 18);
             this.lblDot1.TabIndex = 5;
@@ -493,7 +453,7 @@
             this.lnkFaculty.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkFaculty.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkFaculty.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkFaculty.Location = new System.Drawing.Point(146, 149);
+            this.lnkFaculty.Location = new System.Drawing.Point(146, 109);
             this.lnkFaculty.Name = "lnkFaculty";
             this.lnkFaculty.Size = new System.Drawing.Size(46, 18);
             this.lnkFaculty.TabIndex = 6;
@@ -505,7 +465,7 @@
             this.lblDot2.AutoSize = true;
             this.lblDot2.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDot2.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDot2.Location = new System.Drawing.Point(196, 149);
+            this.lblDot2.Location = new System.Drawing.Point(196, 109);
             this.lblDot2.Name = "lblDot2";
             this.lblDot2.Size = new System.Drawing.Size(5, 18);
             this.lblDot2.TabIndex = 7;
@@ -517,7 +477,7 @@
             this.lnkStudent.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkStudent.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkStudent.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkStudent.Location = new System.Drawing.Point(205, 149);
+            this.lnkStudent.Location = new System.Drawing.Point(205, 109);
             this.lnkStudent.Name = "lnkStudent";
             this.lnkStudent.Size = new System.Drawing.Size(50, 18);
             this.lnkStudent.TabIndex = 8;
@@ -529,7 +489,7 @@
             this.lblDot3.AutoSize = true;
             this.lblDot3.Font = new System.Drawing.Font("Nunito Sans", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.lblDot3.ForeRole = iFOUND.UI.ColorRole.Ink2;
-            this.lblDot3.Location = new System.Drawing.Point(259, 149);
+            this.lblDot3.Location = new System.Drawing.Point(259, 109);
             this.lblDot3.Name = "lblDot3";
             this.lblDot3.Size = new System.Drawing.Size(5, 18);
             this.lblDot3.TabIndex = 9;
@@ -541,7 +501,7 @@
             this.lnkFirstSignIn.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lnkFirstSignIn.Font = new System.Drawing.Font("Nunito Sans", 13F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Pixel);
             this.lnkFirstSignIn.ForeRole = iFOUND.UI.ColorRole.Link;
-            this.lnkFirstSignIn.Location = new System.Drawing.Point(268, 149);
+            this.lnkFirstSignIn.Location = new System.Drawing.Point(268, 109);
             this.lnkFirstSignIn.Name = "lnkFirstSignIn";
             this.lnkFirstSignIn.Size = new System.Drawing.Size(73, 18);
             this.lnkFirstSignIn.TabIndex = 10;
@@ -581,9 +541,6 @@
         private iFOUND.Controls.ThemedPanel pnlBadge;
         private iFOUND.Controls.LogoMark logoMark;
         private iFOUND.Controls.ThemedLabel lblBadge;
-        private iFOUND.Controls.IconBox icoPhoto;
-        private iFOUND.Controls.ThemedLabel lblPhotoTitle;
-        private iFOUND.Controls.ThemedLabel lblPhotoText;
         private iFOUND.Controls.ThemedPanel pnlHeroBottom;
         private iFOUND.Controls.ThemedLabel lblBrandI;
         private iFOUND.Controls.ThemedLabel lblBrandFound;

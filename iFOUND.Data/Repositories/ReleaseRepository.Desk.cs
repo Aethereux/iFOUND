@@ -22,6 +22,7 @@ namespace iFOUND.Data
             string receivedByIDNumber, string contactNumber, string courseOrDept, bool idChecked, bool? serialChecked,
             bool itemComplete, string verificationNotes, int givenBy, out string ticketNumber)
         {
+            contactNumber = CleanReceiverContact(contactNumber);
             using (SqlConnection connection = DbHelper.GetConnection())
             {
                 connection.Open();

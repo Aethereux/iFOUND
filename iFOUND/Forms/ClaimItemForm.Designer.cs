@@ -613,7 +613,7 @@
             this.lblPhone.Name = "lblPhone";
             this.lblPhone.Size = new System.Drawing.Size(272, 19);
             this.lblPhone.TabIndex = 24;
-            this.lblPhone.Text = "The office will reach you at 0945 123 4567";
+            this.lblPhone.Text = "The office will reach you at 09453187264";
             //
             // icoInfo
             //

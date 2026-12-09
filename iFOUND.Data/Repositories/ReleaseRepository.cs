@@ -11,6 +11,7 @@ namespace iFOUND.Data
             int? receivedByUserID, string contactNumber, string courseOrDept, bool idChecked, bool? serialChecked,
             bool itemComplete, string verificationNotes, int givenBy)
         {
+            contactNumber = CleanReceiverContact(contactNumber);
             SqlParameter outSlip = DbHelper.Output("@SlipNumber", SqlDbType.VarChar, 15);
             DbHelper.ExecuteProcedure("usp_GiveBack",
                 new SqlParameter("@TicketNumber", ticketNumber),
@@ -34,6 +35,7 @@ namespace iFOUND.Data
             int? receivedByUserID, string contactNumber, string courseOrDept, bool idChecked, bool? serialChecked,
             bool itemComplete, string verificationNotes, int givenBy, string overrideReason)
         {
+            contactNumber = CleanReceiverContact(contactNumber);
             SqlParameter outSlip = DbHelper.Output("@SlipNumber", SqlDbType.VarChar, 15);
             DbHelper.ExecuteProcedure("usp_GiveBackOverride",
                 new SqlParameter("@ItemID", itemID),
@@ -50,6 +52,13 @@ namespace iFOUND.Data
                 new SqlParameter("@OverrideReason", overrideReason),
                 outSlip);
             return outSlip.Value.ToString();
+        }
+
+        // The receiver's contact number is optional; a blank one is saved as NULL
+        private static string CleanReceiverContact(string contactNumber)
+        {
+            string clean = ContactRules.CleanContactNumber(contactNumber);
+            return clean.Length == 0 ? null : clean;
         }
     }
 }

@@ -25,7 +25,12 @@ CREATE TABLE Users
     CONSTRAINT pk_Users PRIMARY KEY (UserID),
     CONSTRAINT uq_Users_IDNumber UNIQUE (IDNumber),
     CONSTRAINT ck_Users_Role CHECK (Role IN ('Admin', 'Faculty', 'Student')),
-    CONSTRAINT ck_Users_Theme CHECK (Theme IN ('Light', 'Dark', 'System'))
+    CONSTRAINT ck_Users_Theme CHECK (Theme IN ('Light', 'Dark', 'System')),
+    -- 11 digits starting with 09, and only the school's email domain
+    CONSTRAINT ck_Users_ContactNumber CHECK (ContactNumber IS NULL
+                                             OR ContactNumber LIKE '09[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+    CONSTRAINT ck_Users_Email CHECK (Email IS NULL
+                                     OR (Email LIKE '_%@tarlac.sti.edu.ph' AND Email NOT LIKE '%@%@%' AND Email NOT LIKE '% %'))
 );
 GO
 
@@ -290,7 +295,9 @@ CREATE TABLE Releases
     CONSTRAINT fk_Releases_Users_GivenBy FOREIGN KEY (GivenBy) REFERENCES Users (UserID),
     -- an override has no claim; a normal give back always has one
     CONSTRAINT ck_Releases_Override CHECK ((IsOverride = 1 AND OverrideReason IS NOT NULL AND ClaimID IS NULL)
-                                        OR (IsOverride = 0 AND ClaimID IS NOT NULL))
+                                        OR (IsOverride = 0 AND ClaimID IS NOT NULL)),
+    CONSTRAINT ck_Releases_ContactNumber CHECK (ContactNumber IS NULL
+                                                OR ContactNumber LIKE '09[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]')
 );
 GO
 

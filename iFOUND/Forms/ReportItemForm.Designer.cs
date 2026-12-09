@@ -621,7 +621,7 @@
             this.lblPhone.Name = "lblPhone";
             this.lblPhone.Size = new System.Drawing.Size(385, 18);
             this.lblPhone.TabIndex = 9;
-            this.lblPhone.Text = "The office can reach you at 0945 123 4567 (from your account).";
+            this.lblPhone.Text = "The office can reach you at 09453187264 (from your account).";
             //
             // btnCancel
             //

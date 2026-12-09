@@ -32,17 +32,17 @@ FROM (VALUES
     ('EMP-0201',    N'R. Villanueva',  'Admin',   N'Student Affairs',           NULL,            NULL,                    NULL,               1, NULL,               '2025-07-01'),
     ('EMP-0214',    N'M. Santos',      'Faculty', N'Student Affairs',           NULL,            NULL,                    NULL,               1, NULL,               '2025-07-01'),
     ('EMP-0221',    N'P. Garcia',      'Faculty', N'Student Affairs',           NULL,            NULL,                    NULL,               1, NULL,               '2025-07-01'),
-    ('02000187654', N'Ana Lopez',      'Student', N'BS Accountancy',            '0945 123 4567', 'ana.lopez@example.edu', '2026-11-03 10:00', 1, '2026-12-02 13:12', '2026-08-03'),
-    ('02000191122', N'Paolo Sy',       'Student', N'BS Information Technology', '0917 555 0142', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000183310', N'Carla Diaz',     'Student', N'BS Tourism Management',     '0918 555 0110', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000179985', N'Joel Ramos',     'Student', N'BS Information Technology', '0919 555 0133', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000188801', N'Mark Tan',       'Student', N'BS Hospitality Management', '0920 555 0177', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000176543', N'Liza Cruz',      'Student', N'AB Communication',          '0921 555 0168', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000190007', N'Pedro Reyes',    'Student', N'BS Computer Science',       '0922 555 0191', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000185512', N'Kim Lim',        'Student', N'BS Computer Science',       '0923 555 0156', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000184444', N'Jose Mendoza',   'Student', N'BS Information Technology', '0927 555 0129', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000186120', N'Andrea Reyes',   'Student', N'BS Accountancy',            '0928 555 0185', NULL,                    NULL,               1, NULL,               '2026-08-03'),
-    ('02000182233', N'Juan Dela Cruz', 'Student', N'BS Computer Science',       '0929 555 0104', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000187654', N'Ana Lopez',      'Student', N'BS Accountancy',            '09453187264', 'ana.lopez@tarlac.sti.edu.ph', '2026-11-03 10:00', 1, '2026-12-02 13:12', '2026-08-03'),
+    ('02000191122', N'Paolo Sy',       'Student', N'BS Information Technology', '09178240142', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000183310', N'Carla Diaz',     'Student', N'BS Tourism Management',     '09089630110', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000179985', N'Joel Ramos',     'Student', N'BS Information Technology', '09696470133', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000188801', N'Mark Tan',       'Student', N'BS Hospitality Management', '09228120177', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000176543', N'Liza Cruz',      'Student', N'AB Communication',          '09215730168', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000190007', N'Pedro Reyes',    'Student', N'BS Computer Science',       '09998840191', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000185512', N'Kim Lim',        'Student', N'BS Computer Science',       '09164910156', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000184444', N'Jose Mendoza',   'Student', N'BS Information Technology', '09276380129', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000186120', N'Andrea Reyes',   'Student', N'BS Accountancy',            '09287450185', NULL,                    NULL,               1, NULL,               '2026-08-03'),
+    ('02000182233', N'Juan Dela Cruz', 'Student', N'BS Computer Science',       '09955260104', NULL,                    NULL,               1, NULL,               '2026-08-03'),
     ('02000150021', N'Ramon Uy',       'Student', N'BS Accountancy',            NULL,            NULL,                    NULL,               0, NULL,               '2022-08-01')
 ) AS V (IDNumber, FullName, Role, CourseOrDept, ContactNumber, Email, PasswordChangedOn, IsActive, LastSignIn, DateCreated)
 CROSS JOIN (SELECT 0x5B48EB0D92BF4794BA6B01F010B3CD3A5267D99BC20CE1F5C4CA965135D0C6CC AS PasswordHash,
@@ -68,8 +68,14 @@ GO
 DECLARE @v_First TABLE (Seq INT IDENTITY(1,1), Name NVARCHAR(30));
 DECLARE @v_Last TABLE (Seq INT IDENTITY(1,1), Name NVARCHAR(30));
 DECLARE @v_Course TABLE (Seq INT IDENTITY(1,1), Name NVARCHAR(100));
+DECLARE @v_Prefix TABLE (Seq INT IDENTITY(1,1), Prefix CHAR(4));
 DECLARE @v_Hash VARBINARY(32), @v_Salt VARBINARY(16), @v_i INT = 1, @v_Name NVARCHAR(100),
-        @v_CourseName NVARCHAR(100), @v_Created DATETIME;
+        @v_CourseName NVARCHAR(100), @v_Created DATETIME, @v_Contact VARCHAR(11);
+
+-- Common Globe, Smart and DITO prefixes
+INSERT INTO @v_Prefix (Prefix)
+VALUES ('0917'), ('0908'), ('0969'), ('0922'), ('0915'), ('0919'), ('0927'), ('0909'), ('0956'), ('0998'),
+       ('0905'), ('0912'), ('0966'), ('0947'), ('0995'), ('0939'), ('0977'), ('0951'), ('0926'), ('0991');
 
 INSERT INTO @v_First (Name)
 VALUES (N'Aaron'), (N'Abigail'), (N'Adrian'), (N'Alyssa'), (N'Angelo'), (N'Bea'), (N'Benjo'), (N'Bianca'),
@@ -108,10 +114,14 @@ BEGIN TRY
                               WHEN @v_i <= 1158 THEN '2026-08-03'
                               ELSE '2026-12-01 15:10' END;
 
+        -- a real prefix and seven digits that look random but are the same on every rebuild
+        SELECT @v_Contact = Prefix + FORMAT((@v_i * 7919 + 1048573) % 10000000, '0000000')
+        FROM @v_Prefix WHERE Seq = (@v_i - 1) % 20 + 1;
+
         INSERT INTO Users (IDNumber, FullName, Role, CourseOrDept, ContactNumber, PasswordHash, PasswordSalt,
                            IsActive, DateCreated)
         VALUES ('0200016' + FORMAT(@v_i, '0000'), @v_Name, 'Student', @v_CourseName,
-                '0930 555 ' + FORMAT(@v_i, '0000'), @v_Hash, @v_Salt,
+                @v_Contact, @v_Hash, @v_Salt,
                 CASE WHEN @v_i <= 2 THEN 0 ELSE 1 END, @v_Created);
 
         SET @v_i = @v_i + 1;
@@ -647,11 +657,11 @@ SELECT V.SlipNumber, I.ItemID, C.ClaimID, T.TicketID, V.ReceivedByName, V.Receiv
        1, NULL, G.UserID, V.IsOverride, V.OverrideReason, V.DateReleased
 FROM (VALUES
     ('RS-2026-0009', 'LF-0089', 'CL-2026-0012', 'CT-2026-0012', N'Ana Lopez', '02000187654',
-        '0945 123 4567', N'BS Accountancy', 'EMP-0221', 0, NULL, '2026-10-14 10:00'),
+        '09453187264', N'BS Accountancy', 'EMP-0221', 0, NULL, '2026-10-14 10:00'),
     ('RS-2026-0019', 'LF-0130', NULL, NULL, N'Prof. L. Reyes', 'Not recorded',
         NULL, NULL, 'EMP-0201', 1, N'Teacher returned it to the student in class', '2026-12-01 16:45'),
     ('RS-2026-0020', 'LF-0136', 'CL-2026-0028', 'CT-2026-0028', N'Carla Diaz', '02000183310',
-        '0918 555 0110', N'BS Tourism Management', 'EMP-0221', 0, NULL, '2026-12-02 11:05')
+        '09089630110', N'BS Tourism Management', 'EMP-0221', 0, NULL, '2026-12-02 11:05')
 ) AS V (SlipNumber, ItemNumber, ClaimNumber, TicketNumber, ReceivedByName, ReceivedByIDNumber,
         ContactNumber, CourseOrDept, GivenByIDNumber, IsOverride, OverrideReason, DateReleased)
 INNER JOIN Items I ON I.ItemNumber = V.ItemNumber

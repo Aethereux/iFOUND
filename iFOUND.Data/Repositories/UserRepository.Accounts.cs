@@ -91,12 +91,8 @@ namespace iFOUND.Data
                 throw new InvalidInputException("The student or employee number can have up to 20 characters and no spaces.");
             if (role != "Student" && role != "Faculty" && role != "Admin")
                 throw new InvalidInputException("Pick a role: Student, Faculty or Admin.");
-            if (contactNumber.Length > 20)
-                throw new InvalidInputException("The contact number can have up to 20 characters.");
-            if (email.Length > 100)
-                throw new InvalidInputException("The email can have up to 100 characters.");
-            if (email.Length > 0 && (!email.Contains("@") || email.Contains(" ")))
-                throw new InvalidInputException("Enter a valid email, like name@school.edu, or leave it blank.");
+            ContactRules.CleanContactNumber(contactNumber);
+            ContactRules.CleanEmail(email);
         }
 
         // Returns the new UserID. The account gets a temporary password that must be changed at first sign-in.
@@ -104,6 +100,8 @@ namespace iFOUND.Data
             string contactNumber, string email, string temporaryPassword, int createdBy)
         {
             ValidateAccount(idNumber, fullName, role, contactNumber, email);
+            contactNumber = ContactRules.CleanContactNumber(contactNumber);
+            email = ContactRules.CleanEmail(email);
 
             using (SqlConnection conn = DbHelper.GetConnection())
             {
@@ -146,6 +144,8 @@ namespace iFOUND.Data
                         idNumber = row["IDNumber"].ToString();
                         ValidateAccount(idNumber, row["FullName"].ToString(), "Student",
                             row["ContactNumber"].ToString(), row["Email"].ToString());
+                        row["ContactNumber"] = ContactRules.CleanContactNumber(row["ContactNumber"].ToString());
+                        row["Email"] = ContactRules.CleanEmail(row["Email"].ToString());
                         InsertAccount(conn, tran, idNumber, row["FullName"].ToString(), "Student",
                             row["CourseOrDept"].ToString(), row["ContactNumber"].ToString(),
                             row["Email"].ToString(), row["TempPassword"].ToString());
@@ -179,6 +179,8 @@ namespace iFOUND.Data
             string contactNumber, string email, int updatedBy)
         {
             ValidateAccount(idNumber, fullName, role, contactNumber, email);
+            contactNumber = ContactRules.CleanContactNumber(contactNumber);
+            email = ContactRules.CleanEmail(email);
             if (userID == updatedBy && role != "Admin")
                 throw new InvalidInputException("You can't take away your own admin role. Ask another admin.");
 

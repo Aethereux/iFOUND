@@ -303,7 +303,7 @@ namespace iFOUND
             this.lblContact.Name = "lblContact";
             this.lblContact.Size = new System.Drawing.Size(100, 19);
             this.lblContact.TabIndex = 0;
-            this.lblContact.Text = "0945 123 4567";
+            this.lblContact.Text = "09453187264";
             //
             // icoContactLock
             //
@@ -344,7 +344,7 @@ namespace iFOUND
             this.lblEmail.Name = "lblEmail";
             this.lblEmail.Size = new System.Drawing.Size(100, 19);
             this.lblEmail.TabIndex = 0;
-            this.lblEmail.Text = "ana.lopez@[school email]";
+            this.lblEmail.Text = "ana.lopez@tarlac.sti.edu.ph";
             //
             // icoEmailLock
             //

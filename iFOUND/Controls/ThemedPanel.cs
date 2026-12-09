@@ -122,11 +122,13 @@ namespace iFOUND.Controls
             if (borderSides == BorderSides.All || border.A == 0)
             {
                 Painter.Box(e.Graphics, ClientRectangle, fill, borderSides == BorderSides.All ? border : Color.Transparent, borderWidth, cornerRadius, dashed);
+                DrawCoverImage(e.Graphics);
                 return;
             }
 
             using (SolidBrush brush = new SolidBrush(fill))
                 e.Graphics.FillRectangle(brush, ClientRectangle);
+            DrawCoverImage(e.Graphics);
 
             int w = (int)Math.Ceiling(borderWidth);
             using (SolidBrush brush = new SolidBrush(border))
@@ -136,6 +138,39 @@ namespace iFOUND.Controls
                 if ((borderSides & BorderSides.Left) != 0) e.Graphics.FillRectangle(brush, 0, 0, w, Height);
                 if ((borderSides & BorderSides.Right) != 0) e.Graphics.FillRectangle(brush, Width - w, 0, w, Height);
             }
+        }
+
+        // A background image fills the part of the panel not taken by docked top/bottom bars, at any size,
+        // keeping its shape and cropping the edges that don't fit
+        private void DrawCoverImage(Graphics g)
+        {
+            Image image = BackgroundImage;
+            if (image == null)
+                return;
+
+            Rectangle area = ClientRectangle;
+            foreach (Control child in Controls)
+            {
+                if (!child.Visible)
+                    continue;
+                if (child.Dock == DockStyle.Bottom)
+                    area.Height -= child.Height;
+                else if (child.Dock == DockStyle.Top)
+                {
+                    area.Y += child.Height;
+                    area.Height -= child.Height;
+                }
+            }
+            if (area.Width <= 0 || area.Height <= 0)
+                return;
+
+            float scale = Math.Max((float)area.Width / image.Width, (float)area.Height / image.Height);
+            float w = image.Width * scale;
+            float h = image.Height * scale;
+            g.SetClip(area);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(image, area.X + (area.Width - w) / 2f, area.Y + (area.Height - h) / 2f, w, h);
+            g.ResetClip();
         }
 
         protected override void Dispose(bool disposing)

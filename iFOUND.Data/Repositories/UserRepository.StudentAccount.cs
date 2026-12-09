@@ -18,6 +18,8 @@ namespace iFOUND.Data
         // Students may change their course, contact number and email; name and number stay with the office
         public static void UpdateMyDetails(int userID, string course, string contactNumber, string email)
         {
+            contactNumber = ContactRules.CleanContactNumber(contactNumber);
+            email = ContactRules.CleanEmail(email);
             try
             {
                 DbHelper.ExecuteNonQuery(

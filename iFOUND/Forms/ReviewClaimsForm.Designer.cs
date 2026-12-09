@@ -428,7 +428,7 @@
             this.lblPhone.Name = "lblPhone";
             this.lblPhone.Size = new System.Drawing.Size(272, 19);
             this.lblPhone.TabIndex = 7;
-            this.lblPhone.Text = "0919 555 0133";
+            this.lblPhone.Text = "09696470133";
             //
             // lblHowKey
             //

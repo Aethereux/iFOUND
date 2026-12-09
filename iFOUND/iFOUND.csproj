@@ -382,6 +382,9 @@
     <Compile Include="Forms\SignInForm.Designer.cs">
       <DependentUpon>SignInForm.cs</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="Forms\SignInForm.resx">
+      <DependentUpon>SignInForm.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Include="Forms\StudentHomeForm.cs">
       <SubType>Form</SubType>
     </Compile>
